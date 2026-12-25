@@ -6,6 +6,12 @@ The language model returns the spoken words for each field. Code checks that the
 "Friday" into a date, and finds what is missing. A small model is good at finding the right words and
 bad at arithmetic and at admitting that it does not know.
 
+An item or condition the model leaves out is always a question. Rejected: letting code fill it in when
+the sentence seems to name one. I tried it, and "the emergency light has stopped working" was filled in
+as OK. An extra question costs a tap; a wrong record can hide a broken light. For the same reason every
+negation is asked, and so is a date whose neighbouring words change it, such as "next Friday" when the
+model returns only "Friday".
+
 Rejected: asking the model for a confidence score. It is one more value the model can invent.
 
 ## 2. One model in memory at a time
@@ -31,7 +37,8 @@ The largest model made the emulator swap memory, which explains part of its time
 numbers and were used only to choose a model. Memory per model has not been measured on its own yet,
 so this choice is provisional.
 
-An empty field becomes a question. An invented one becomes a wrong record unless it is caught. That
+An empty item, condition or location becomes a question, and so does an empty due date when a day was
+named. A left-out problem is asked only for damage. An invented one becomes a wrong record unless it is caught. That
 makes a model that leaves gaps the better choice here.
 
 ## 4. The practice sentences are not the test sentences

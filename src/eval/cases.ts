@@ -184,7 +184,7 @@ export const CASES: EvalCase[] = [
     kind: 'tricky',
     sentence: "The extinguisher in room 14 is not damaged, it's fine.",
     expected: { ...nothing, item: 'extinguisher', condition: 'ok', location: 'room 14' },
-    expectedQuestions: [],
+    expectedQuestions: [{ field: 'condition', reason: 'unclear' }], // every negation is asked
   },
   {
     id: 'tricky-self-correction',
@@ -198,7 +198,7 @@ export const CASES: EvalCase[] = [
     kind: 'tricky',
     sentence: 'No visible damage on the handrail in the car park stairwell.',
     expected: { ...nothing, item: 'handrail', condition: 'ok', location: 'the car park stairwell' },
-    expectedQuestions: [],
+    expectedQuestions: [{ field: 'condition', reason: 'unclear' }],
   },
   {
     id: 'tricky-two-numbers',
@@ -212,7 +212,7 @@ export const CASES: EvalCase[] = [
     kind: 'tricky',
     sentence: "The emergency light on floor 6 isn't missing but it isn't working, the lens is cracked.",
     expected: { item: 'emergency_light', condition: 'damaged', location: 'floor 6', problem: 'the lens is cracked', due: null },
-    expectedQuestions: [],
+    expectedQuestions: [{ field: 'condition', reason: 'unclear' }],
   },
   {
     id: 'tricky-not-ok',
@@ -252,6 +252,6 @@ export const CASES: EvalCase[] = [
     kind: 'off_topic',
     sentence: 'What time is the fire drill on Friday?',
     expected: nothing,
-    expectedQuestions: askAll,
+    expectedQuestions: [...askAll, { field: 'due', reason: 'missing' }], // a day was said
   },
 ];

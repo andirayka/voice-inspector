@@ -10,44 +10,52 @@ import { isTodayOrLater, isValidDate, resolveDueDate, toWords } from './dueDate.
 
 const FIELD_ORDER: FieldName[] = ['item', 'condition', 'location', 'problem', 'due'];
 
-/** Words that let a listed item be reported. "other" needs none of them to be spoken. */
+/** Words that let a listed item be reported. A plain "door" could be any door, so it only leads to a question. */
 const ITEM_WORDS: Record<Exclude<Item, 'other'>, string[]> = {
-  fire_door: ['fire door', 'fire doors', 'door', 'doors'],
+  fire_door: ['fire door', 'fire doors'],
   extinguisher: ['extinguisher', 'extinguishers'],
   exit_sign: ['exit sign', 'exit signs'],
   emergency_light: ['emergency light', 'emergency lights', 'emergency lighting'],
   handrail: ['handrail', 'handrails', 'hand rail', 'railing', 'banister'],
 };
 
-/**
- * Words that support a condition, and what they mean after "not", "no", "isn't" and so on.
- * "no damage" means ok, "isn't missing" says nothing about damage, and "not ok"
- * says something is wrong without saying what, so it leads to a question.
- */
-const CONDITION_WORDS: { condition: Condition; whenNegated: Condition | 'unclear' | null; words: string[] }[] = [
-  {
-    condition: 'damaged',
-    whenNegated: 'ok',
-    words: ['damaged', 'damage', 'broken', 'cracked', 'loose', 'bent', 'leaking', 'stuck', 'faulty',
-      'flickering', 'expired', 'torn', 'blocked', 'wrong', 'problem', 'problems', 'issue', 'issues'],
-  },
-  { condition: 'missing', whenNegated: null, words: ['missing', 'gone', 'removed'] },
-  { condition: 'ok', whenNegated: 'unclear', words: ['ok', 'okay', 'fine', 'good', 'intact'] },
-  { condition: 'ok', whenNegated: 'damaged', words: ['working', 'works', 'work', 'functional'] },
-];
+/** Words that support a condition when nothing negates them. */
+const CONDITION_WORDS: Record<Condition, string[]> = {
+  damaged: ['damaged', 'damage', 'broken', 'cracked', 'loose', 'bent', 'leaking', 'stuck', 'faulty',
+    'flickering', 'expired', 'torn', 'blocked', 'wrong', 'problem', 'problems', 'issue', 'issues'],
+  missing: ['missing', 'gone', 'removed'],
+  ok: ['ok', 'okay', 'fine', 'good', 'intact', 'working', 'works'],
+};
 
-const NEGATIONS = ['not', 'no', 'never', 'nothing', 'without', 'isnt', 'arent', 'wasnt', 'dont', 'doesnt'];
-/** Words that may stand between a negation and what it negates: "no visible damage". */
-const NEGATION_FILLERS = ['is', 'are', 'was', 'been', 'visible', 'obvious', 'any', 'really', 'signs', 'sign', 'of'];
+/**
+ * Any of these earlier in the same clause makes a condition word unclear, so the inspector is asked.
+ * "Not damaged", "no longer working" and "doesn't look good" are all asked rather than guessed.
+ */
+const NEGATIONS = ['not', 'no', 'never', 'nothing', 'without', 'longer', 'hardly', 'barely', 'stopped',
+  'isnt', 'arent', 'wasnt', 'werent', 'dont', 'doesnt', 'didnt', 'wont', 'cant', 'cannot', 'couldnt',
+  'hasnt', 'havent', 'wouldnt', 'shouldnt'];
 
 /** Words the speaker uses to take back what they just said: "floor 2, sorry, floor 3". */
-const CORRECTIONS = ['sorry', 'i mean', 'no wait', 'correction', 'actually'];
+const CORRECTIONS = ['sorry', 'i mean', 'i meant', 'wait', 'make that', 'oh no', 'correction', 'actually'];
+
+/** Words around a matched date that change its meaning: "next Friday", "Friday or Monday", "January 5 2028". */
+const DATE_CHANGERS_BEFORE = ['next', 'last', 'every', 'not', 'from', 'after', 'before', 'or', 'until'];
+const DATE_CHANGERS_AFTER = ['or', 'of', 'after', 'before', 'from', 'next'];
+const MONTHS = ['january', 'february', 'march', 'april', 'june', 'july', 'august', 'september', 'october',
+  'november', 'december'];
+const DATE_WORDS = ['today', 'tomorrow', 'tonight', 'soon', 'asap', 'week', 'weeks', 'month', 'days',
+  'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday', ...MONTHS];
 
 /** Articles are ignored when matching, so "closer is loose" supports "the closer is loose". */
 const IGNORED = ['the', 'a', 'an'];
 
 function matchWords(text: string): string[] {
   return toWords(text).filter((word) => !IGNORED.includes(word));
+}
+
+/** The transcript split at punctuation and "but"/"and", as lists of words. */
+function clausesOf(transcript: string): string[][] {
+  return transcript.split(/[.,;:!?]+|\b(?:but|and)\b/i).map(matchWords).filter((c) => c.length > 0);
 }
 
 /** Every position where `phrase` appears in `words` as whole words. "floor 1" is not in "floor 12". */
@@ -60,17 +68,11 @@ function positions(words: string[], phrase: string[]): number[] {
   return found;
 }
 
-function isNegated(words: string[], at: number): boolean {
-  for (let i = at - 1; i >= 0 && i >= at - 3; i--) {
-    if (NEGATIONS.includes(words[i])) return true;
-    if (!NEGATION_FILLERS.includes(words[i])) return false;
-  }
-  return false;
-}
+const has = (words: string[], phrase: string) => positions(words, matchWords(phrase)).length > 0;
 
 function itemsIn(words: string[]): Exclude<Item, 'other'>[] {
   return (Object.keys(ITEM_WORDS) as Exclude<Item, 'other'>[]).filter((candidate) =>
-    ITEM_WORDS[candidate].some((phrase) => positions(words, matchWords(phrase)).length > 0),
+    ITEM_WORDS[candidate].some((phrase) => has(words, phrase)),
   );
 }
 
@@ -81,74 +83,125 @@ function checkItem(words: string[], item: Item | null): Question | null {
     // "other" contradicts a listed item that was spoken.
     return spoken.length === 0 ? null : { field: 'item', reason: 'unclear', spoken: spoken.join(' or ') };
   }
-  if (!spoken.includes(item)) return { field: 'item', reason: 'not_spoken', rejected: item };
+  if (!spoken.includes(item)) {
+    const plainDoor = item === 'fire_door' && (has(words, 'door') || has(words, 'doors'));
+    return plainDoor
+      ? { field: 'item', reason: 'unclear', spoken: 'door' }
+      : { field: 'item', reason: 'not_spoken', rejected: item };
+  }
   if (spoken.length > 1) return { field: 'item', reason: 'unclear', spoken: spoken.join(' or ') };
   return null;
 }
 
-/** What the condition words in the sentence mean, and the words themselves. */
-function conditionsIn(words: string[]) {
-  const supported = new Set<Condition>();
-  const heard: string[] = [];
-  let somethingWrong = false; // "not ok": a problem without a category
-  for (const group of CONDITION_WORDS) {
-    for (const phrase of group.words) {
-      for (const at of positions(words, matchWords(phrase))) {
-        const negated = isNegated(words, at);
-        const meaning = negated ? group.whenNegated : group.condition;
-        heard.push(negated ? `not ${phrase}` : phrase);
-        if (meaning === 'unclear') somethingWrong = true;
-        else if (meaning !== null) supported.add(meaning);
-      }
-    }
-  }
-  for (const phrase of Object.values(ITEM_WORDS).flat()) {
-    if (positions(words, ['no', ...matchWords(phrase)]).length > 0) {
-      supported.add('missing');
-      heard.push(`no ${phrase}`);
-    }
-  }
-  return { supported, somethingWrong, spoken: [...new Set(heard)].join(', ') };
-}
+const PLACE_WORDS = ['on', 'in', 'at', 'from', 'by', 'near', 'above', 'next'];
 
-function checkCondition(words: string[], condition: Condition | null): Question | null {
-  if (condition === null) return null; // finish() asks for it
-  const { supported, somethingWrong, spoken } = conditionsIn(words);
-  if (supported.has(condition)) {
-    return supported.size > 1 ? { field: 'condition', reason: 'unclear', spoken } : null;
-  }
-  if (somethingWrong && condition !== 'ok') return { field: 'condition', reason: 'unclear', spoken };
-  return { field: 'condition', reason: 'not_spoken', rejected: condition };
+/** "The exit sign on floor 2 is missing", but not "the cover of the exit sign is missing" or "is missing a screw". */
+function itemItselfIsMissing(words: string[], at: number): boolean {
+  const next = words[at + 1];
+  if (next !== undefined && !PLACE_WORDS.includes(next)) return false;
+  return Object.values(ITEM_WORDS).flat().some((name) => {
+    const phrase = matchWords(name);
+    return positions(words, phrase).some((start) => {
+      const after = words[start + phrase.length] ?? '';
+      const isSubject = !['of', 'for', 'to', ...PLACE_WORDS].includes(words[start - 1] ?? '');
+      return start < at && isSubject && ['is', 'are', 'was', 'has', 'missing', 'gone', ...PLACE_WORDS].includes(after);
+    });
+  });
 }
 
 /**
- * A small model often leaves out an item or condition that was plainly said. When the sentence
- * names exactly one, code fills it in. "Door" alone could be any door, so it is not enough here.
+ * What the condition words in each clause support. A word is unclear when a negation comes
+ * earlier in its clause, when it is "okay" or "good morning" opening the sentence, and when
+ * "missing" is about a part ("the handle is missing") rather than the item itself.
  */
-function namedItem(words: string[]): Item | null {
-  const spoken = itemsIn(words);
-  const isPlainDoor = spoken[0] === 'fire_door' && positions(words, ['fire']).length === 0;
-  return spoken.length === 1 && !isPlainDoor ? spoken[0]! : null;
+function conditionsIn(clauses: string[][]) {
+  const supported = new Set<Condition>();
+  const heard: string[] = [];
+  let unclear = false;
+  clauses.forEach((words, clause) => {
+    for (const condition of CONDITIONS) {
+      for (const phrase of CONDITION_WORDS[condition]) {
+        for (const at of positions(words, [phrase])) {
+          const opener = clause === 0 && at === 0 && condition === 'ok';
+          const greeting = phrase === 'good' && ['morning', 'afternoon', 'evening'].includes(words[at + 1] ?? '');
+          if (opener || greeting) continue;
+          heard.push(words.slice(0, at + 1).join(' '));
+          const negated = words.slice(0, at).some((word) => NEGATIONS.includes(word));
+          if (negated || (condition === 'missing' && !itemItselfIsMissing(words, at))) unclear = true;
+          else supported.add(condition);
+        }
+      }
+    }
+    for (const phrase of Object.values(ITEM_WORDS).flat()) {
+      if (positions(words, ['no', ...matchWords(phrase)]).length > 0) {
+        supported.add('missing'); // "no extinguisher on floor 3"
+        heard.push(words.join(' '));
+      }
+    }
+  });
+  return { supported, unclear, spoken: [...new Set(heard)].join(', ') };
 }
 
-function namedCondition(words: string[]): Condition | null {
-  const { supported, somethingWrong } = conditionsIn(words);
-  return supported.size === 1 && !somethingWrong ? [...supported][0]! : null;
+/** A condition passes only with plain support and nothing in the sentence that disagrees or is unclear. */
+function checkCondition(clauses: string[][], condition: Condition | null): Question | null {
+  if (condition === null) return null; // finish() asks for it
+  const { supported, unclear, spoken } = conditionsIn(clauses);
+  if (supported.has(condition) && supported.size === 1 && !unclear) return null;
+  if (supported.size > 0 || unclear) return { field: 'condition', reason: 'unclear', spoken };
+  return { field: 'condition', reason: 'not_spoken', rejected: condition };
 }
 
 /** Free text must have been spoken, and not taken back by a later correction. */
-function checkSpoken(words: string[], field: FieldName, value: string): Question | null {
+function checkSpoken(clauses: string[][], field: FieldName, value: string): Question | null {
+  const words = clauses.flat();
   const phrase = matchWords(value);
   const found = positions(words, phrase);
   if (found.length === 0) return { field, reason: 'not_spoken', rejected: value };
 
-  const lastCorrection = Math.max(-1, ...CORRECTIONS.flatMap((c) => positions(words, matchWords(c))));
+  // A "no" that starts a clause is a correction too, "floor 2, no, floor 3", but "no damage" is not.
+  const reported = [...Object.values(CONDITION_WORDS), ...Object.values(ITEM_WORDS)].flat();
+  let start = 0;
+  const clauseStartsWithNo = clauses.map((clause) => {
+    const at = start;
+    start += clause.length;
+    return clause[0] === 'no' && !reported.some((name) => has(clause, name)) ? at : -1;
+  });
+  const lastCorrection = Math.max(
+    -1,
+    ...clauseStartsWithNo,
+    ...CORRECTIONS.flatMap((c) => positions(words, matchWords(c))),
+  );
   const last = found[found.length - 1];
-  // A place is the usual thing to correct, and "floor 2, sorry, the basement" shares no word with its
-  // correction, so any place said only before one is asked. Other text needs a sign that it was replaced.
-  const replaced = field === 'location' || words.indexOf(phrase[0], lastCorrection) !== -1;
+  // A place or a date is the usual thing to correct, and "floor 2, sorry, the basement" shares no word with
+  // its correction, so any place or date said only before one is asked. Other text needs a sign it was replaced.
+  const replaced = field !== 'problem' || words.indexOf(phrase[0], lastCorrection) !== -1;
   if (last < lastCorrection && replaced) return { field, reason: 'unclear', spoken: value };
   return null;
+}
+
+/**
+ * A due phrase whose neighbouring words change its meaning, or a month and day so far ahead that
+ * the speaker more likely meant one that has passed: "expired on November 30th", said in December.
+ */
+function dueIsShortened(words: string[], due: string, dueDate: string, today: string): boolean {
+  const phrase = matchWords(due);
+  const changed = positions(words, phrase).some((at) => {
+    const before = words[at - 1] ?? '';
+    const after = words[at + phrase.length] ?? '';
+    return (
+      [...DATE_CHANGERS_BEFORE, ...DATE_WORDS].includes(before) ||
+      [...DATE_CHANGERS_AFTER, ...DATE_WORDS].includes(after) ||
+      /^\d/.test(after)
+    );
+  });
+  const namesMonth = phrase.some((word) => MONTHS.includes(word) || word === 'may');
+  const daysAhead = (Date.parse(dueDate) - Date.parse(today)) / 86_400_000;
+  return changed || (namesMonth && daysAhead > 183);
+}
+
+/** A date word with no due from the model is asked, not dropped. "May" counts only before a number. */
+function mentionsDate(words: string[]): boolean {
+  return words.some((word, i) => DATE_WORDS.includes(word) || (word === 'may' && /^\d/.test(words[i + 1] ?? '')));
 }
 
 function trimmed(value: string | null): string | null {
@@ -184,27 +237,33 @@ function finish(review: Review): Review {
 }
 
 export function buildReview(transcript: string, extraction: Extraction, today: string): Review {
-  const words = matchWords(transcript);
-  const item = extraction.item ?? namedItem(words);
-  const condition = extraction.condition ?? namedCondition(words);
+  const clauses = clausesOf(transcript);
+  const words = clauses.flat();
   const location = trimmed(extraction.location);
   const problem = trimmed(extraction.problem);
   const due = trimmed(extraction.due);
   const dueDate = due === null ? null : resolveDueDate(due, today);
 
+  const dueQuestion = (): Question | null => {
+    if (due === null) return mentionsDate(words) ? { field: 'due', reason: 'missing' } : null;
+    const notSpoken = checkSpoken(clauses, 'due', due);
+    if (notSpoken) return notSpoken;
+    if (dueDate === null || dueIsShortened(words, due, dueDate, today)) return { field: 'due', reason: 'unclear', spoken: due };
+    return null;
+  };
+
   const questions = [
-    checkItem(words, item),
-    checkCondition(words, condition),
-    location === null ? null : checkSpoken(words, 'location', location),
-    problem === null ? null : checkSpoken(words, 'problem', problem),
-    due === null ? null : checkSpoken(words, 'due', due) ??
-      (dueDate === null ? { field: 'due' as const, reason: 'unclear' as const, spoken: due } : null),
+    checkItem(words, extraction.item),
+    checkCondition(clauses, extraction.condition),
+    location === null ? null : checkSpoken(clauses, 'location', location),
+    problem === null ? null : checkSpoken(clauses, 'problem', problem),
+    dueQuestion(),
   ].filter((q) => q !== null);
 
   return finish({
     transcript,
-    item,
-    condition,
+    item: extraction.item,
+    condition: extraction.condition,
     location,
     problem,
     dueDate,
@@ -227,7 +286,8 @@ export function allowsNone(review: Review, field: FieldName): boolean {
  */
 export function answerQuestion(review: Review, field: FieldName, value: string, today: string): Review {
   const text = value.trim();
-  const kept = review.questions.filter((q) => q.field !== field && q.reason !== 'missing');
+  // finish() adds the missing questions for required fields again; an optional due question stays.
+  const kept = review.questions.filter((q) => q.field !== field && (q.reason !== 'missing' || q.field === 'due'));
   const unclear = (): Review =>
     finish({ ...review, questions: [...kept, { field, reason: 'unclear', spoken: value }] });
 
@@ -247,7 +307,7 @@ export function answerQuestion(review: Review, field: FieldName, value: string, 
         : unclear();
     case 'location':
     case 'problem':
-      return text === '' ? unclear() : finish({ ...review, [field]: text, questions: kept });
+      return toWords(text).length === 0 ? unclear() : finish({ ...review, [field]: text, questions: kept });
     case 'due': {
       const date = isValidDate(text) ? text : resolveDueDate(text, today);
       return date !== null && isTodayOrLater(date, today)

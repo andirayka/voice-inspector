@@ -1,8 +1,8 @@
-import { createLLMChatSession, download, llm, models, type LLMModel } from 'react-native-executorch';
+import { createLLMChatSession, download, llm, models } from 'react-native-executorch';
 
 import { CONDITIONS, ITEMS, type Extraction } from '../domain/types.ts';
 
-export const languageModel: LLMModel = models.llm.QWEN3_0_6B.XNNPACK_8DA4W;
+export const languageModel = models.llm.QWEN3_0_6B.XNNPACK_8DA4W;
 
 const words = { type: ['string', 'null'], maxLength: 80 } as const;
 
@@ -46,10 +46,14 @@ const EXAMPLES: [string, Extraction][] = [
   ],
 ];
 
+type Constraints = Awaited<ReturnType<typeof llm.compileJsonSchemaConstraints>>;
+let constraints: Constraints | undefined;
+
 /** Loads the language model. Each call to extract is independent of the ones before it. */
-export async function openExtractor(source: LLMModel = languageModel) {
-  const model = await download(source);
-  const constraints = await llm.compileJsonSchemaConstraints(SCHEMA, model);
+export async function openExtractor() {
+  const model = await download(languageModel);
+  // Reads the whole tokenizer on the JavaScript thread, so it is done once and not for every sentence.
+  const rules = (constraints ??= await llm.compileJsonSchemaConstraints(SCHEMA, model));
   const session = await createLLMChatSession(model, {
     generationConfig: { temperature: 0, maxNewTokens: 200 },
     initialMessages: [
@@ -68,7 +72,7 @@ export async function openExtractor(source: LLMModel = languageModel) {
       try {
         session.reset();
         const turn = await session.sendMessage(transcript, undefined, {
-          constraints: constraints.forGeneration(),
+          constraints: rules.forGeneration(),
           enableThinking: false,
         });
         signal?.throwIfAborted();

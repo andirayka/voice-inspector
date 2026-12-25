@@ -70,47 +70,51 @@ test('an item needs a supporting word', () => {
   assert.deepEqual(review.questions, [{ field: 'item', reason: 'not_spoken', rejected: 'fire_door' }]);
 });
 
-test('"not damaged" and "no visible damage" support ok, not damaged', () => {
-  for (const sentence of ['The fire door in room 14 is not damaged.', 'No visible damage on the fire door in room 14.']) {
-    const damaged = buildReview(sentence, extraction({ condition: 'damaged', location: 'room 14', problem: 'damage' }), TODAY);
-    assert.equal(damaged.condition, null, sentence);
-    assert.equal(reasons(damaged)[0], 'condition:not_spoken', sentence);
-    const ok = buildReview(sentence, extraction({ location: 'room 14' }), TODAY);
-    assert.deepEqual(ok.questions, [], sentence);
+test('a negated condition is always asked, whatever the model says', () => {
+  const sentences = [
+    'is not damaged', "isn't missing", "isn't ok", 'is not working', 'is no longer working', 'has stopped working',
+    'is not in good condition', "doesn't look good", 'is not very good', 'is not fully working', 'is hardly working',
+  ].map((words) => `The emergency light on floor 3 ${words}.`);
+  sentences.push("I don't see any damage on the emergency light on floor 3.");
+  for (const sentence of sentences) {
+    for (const condition of ['ok', 'damaged', 'missing', null] as const) {
+      const review = buildReview(sentence, extraction({ item: 'emergency_light', condition, location: 'floor 3' }), TODAY);
+      assert.equal(review.condition, null, sentence);
+      const reason = condition === null ? 'missing' : 'unclear'; // never "you did not say that"
+      assert.ok(reasons(review).includes(`condition:${reason}`), `${sentence} ${condition}: ${reasons(review)}`);
+    }
   }
 });
 
-test('"No, it\'s damaged" is not a negation of damaged', () => {
-  const review = buildReview(
-    "Fire door in room 14: no, it's damaged, the glass is cracked.",
-    extraction({ condition: 'damaged', location: 'room 14', problem: 'the glass is cracked' }),
-    TODAY,
-  );
-  assert.deepEqual(review.questions, []);
+test('"won\'t work", "needs some work" and an opening "okay" or "good morning" do not support ok', () => {
+  for (const sentence of [
+    "The fire door on floor 3 won't work.",
+    'The fire door on floor 3 needs some work.',
+    'Okay, the fire door on floor 3 is dead.',
+    'Okay, fire door on floor 3 does not close.',
+    'Good morning, the fire door on floor 3 is dead.',
+  ]) {
+    assert.deepEqual(reasons(buildReview(sentence, extraction({ location: 'floor 3' }), TODAY)), ['condition:not_spoken'], sentence);
+  }
 });
 
-test('"isn\'t missing" does not support missing, and "isn\'t ok" asks which problem it is', () => {
-  const notMissing = buildReview(
-    "The fire door in room 14 isn't missing.",
-    extraction({ condition: 'missing', location: 'room 14' }),
-    TODAY,
-  );
-  assert.equal(notMissing.condition, null);
-  assert.deepEqual(reasons(notMissing), ['condition:not_spoken']);
-
-  const notOk = buildReview("The fire door in room 14 isn't ok.", extraction({ condition: 'damaged', location: 'room 14' }), TODAY);
-  assert.deepEqual(reasons(notOk), ['condition:unclear']);
-  const notOkAsOk = buildReview("The fire door in room 14 isn't ok.", extraction({ location: 'room 14' }), TODAY);
-  assert.deepEqual(reasons(notOkAsOk), ['condition:not_spoken']);
+test('"no damage" after the place does not take the place back', () => {
+  const review = buildReview('Fire door on floor 3, no damage, it is fine.', extraction({ location: 'floor 3' }), TODAY);
+  assert.equal(review.location, 'floor 3');
 });
 
-test('"not working" supports damaged', () => {
-  const review = buildReview(
-    'The emergency light in the gym is not working.',
-    extraction({ item: 'emergency_light', condition: 'damaged', location: 'the gym', problem: 'not working' }),
-    TODAY,
-  );
-  assert.deepEqual(review.questions, []);
+test('a missing part is not a missing item', () => {
+  const ask = (sentence: string) =>
+    reasons(buildReview(sentence, extraction({ condition: 'missing', location: 'floor 3' }), TODAY));
+  for (const part of [
+    'Fire door on floor 3, the handle is missing.',
+    'The handle of the fire door on floor 3 is missing.',
+    'The fire door handle on floor 3 is missing.',
+    'The fire door on floor 3 is missing a handle.',
+  ]) assert.deepEqual(ask(part), ['condition:unclear'], part);
+  for (const item of ['The fire door is missing on floor 3.', 'On floor 3, the fire door is gone.']) {
+    assert.deepEqual(ask(item), [], item);
+  }
 });
 
 test('two conditions or two items in one sentence lead to questions, not a guess', () => {
@@ -203,20 +207,65 @@ test('a place said only before a correction is asked, even when the new place sh
   assert.deepEqual(kept.questions, []);
 });
 
-test('an item or condition the model left out is filled in only when the sentence names exactly one', () => {
-  const empty = { item: null, condition: null, location: 'east corridor' } as const;
-  const plain = buildReview('Extinguisher in the East Corridor is okay.', extraction(empty), TODAY);
-  assert.deepEqual([plain.item, plain.condition, plain.questions], ['extinguisher', 'ok', []]);
+test('an item or condition the model left out is asked, also when the sentence seems to name it', () => {
+  for (const sentence of [
+    'Extinguisher on floor 2 is okay.',
+    'The smoke detector next to the extinguisher on floor 2 is broken, the cover is cracked.',
+    'The hose reel by the fire door on floor 2 is leaking.',
+  ]) {
+    const review = buildReview(sentence, extraction({ item: null, condition: null, location: 'floor 2' }), TODAY);
+    assert.deepEqual([review.item, review.condition], [null, null]);
+    assert.deepEqual(reasons(review), ['item:missing', 'condition:missing']);
+  }
+});
 
-  const two = buildReview('East corridor: the exit sign is fine but the emergency light is broken.', extraction(empty), TODAY);
-  assert.deepEqual([two.item, two.condition], [null, null]);
-  assert.deepEqual(reasons(two), ['item:missing', 'condition:missing']);
+test('a plain "door" may be any door, so it is asked', () => {
+  const review = buildReview('The lift door on floor 3 is stuck.',
+    extraction({ condition: 'damaged', location: 'floor 3', problem: 'stuck' }), TODAY);
+  assert.deepEqual(review.questions, [{ field: 'item', reason: 'unclear', spoken: 'door' }]);
+});
 
-  const anyDoor = buildReview('The door in the east corridor is okay.', extraction(empty), TODAY);
-  assert.deepEqual(reasons(anyDoor), ['item:missing']);
+test('a place or date that was taken back is asked, the new one passes', () => {
+  for (const words of ['no', 'wait', 'I meant', 'make that', 'oh no', 'sorry']) {
+    const sentence = `Fire door on floor 2, ${words}, floor 3, is fine, check it by Monday, ${words}, Tuesday.`;
+    const old = buildReview(sentence, extraction({ location: 'floor 2', due: 'Monday' }), TODAY);
+    assert.deepEqual(reasons(old), ['location:unclear', 'due:unclear'], words);
+  }
+  const kept = buildReview('Fire door on floor 3 is fine, check it by Monday, sorry, Tuesday.',
+    extraction({ due: 'Tuesday' }), TODAY);
+  assert.equal(kept.dueDate, '2026-12-29');
+});
 
-  const notOk = buildReview('Extinguisher in the east corridor is not okay.', extraction(empty), TODAY);
-  assert.deepEqual(reasons(notOk), ['condition:missing']);
+test('a date copied without the words that change it is asked', () => {
+  for (const [said, due] of [
+    ['next Friday', 'Friday'], ['Friday or Monday', 'Friday'], ['Friday or Monday', 'Monday'],
+    ['Friday and Monday', 'Friday'], ['a week from Monday', 'Monday'], ['the day after tomorrow', 'tomorrow'],
+    ['Friday the 8th of January', 'Friday'], ['January 5th, 2028', 'January 5th'], ['November 30th', 'November 30th'],
+  ] as const) {
+    const review = buildReview(`Fire door on floor 3 is fine, check it ${said}.`, extraction({ location: 'floor 3', due }), TODAY);
+    assert.deepEqual(reasons(review), ['due:unclear'], `${said} -> ${due}`);
+    assert.equal(review.dueDate, null);
+  }
+  const plain = buildReview('Fire door on floor 3 is fine, check it January 5th.', extraction({ location: 'floor 3', due: 'January 5th' }), TODAY);
+  assert.deepEqual([plain.dueDate, plain.questions], ['2027-01-05', []]);
+});
+
+test('a day that was said but left out by the model is asked, and stays asked until it is answered', () => {
+  const review = buildReview('Fire door is fine, check it Friday.', extraction({}), TODAY);
+  assert.deepEqual(reasons(review), ['location:missing', 'due:missing']);
+  const placed = answerQuestion(review, 'location', 'floor 3', TODAY);
+  assert.deepEqual(reasons(placed), ['due:missing']);
+  assert.deepEqual(answerQuestion(placed, 'due', NO_VALUE, TODAY).questions, []);
+  assert.deepEqual(buildReview('Fire door on floor 3 may be fine.', extraction({ location: 'floor 3' }), TODAY).questions, []);
+});
+
+test('odd values are asked instead of crashing or passing', () => {
+  const review = buildReview('Fire door on level 1 is fine.', extraction({ location: 'level -1' }), TODAY);
+  assert.deepEqual(reasons(review), ['location:not_spoken']);
+  const minus = buildReview('Fire door on level -1 is fine.', extraction({ location: 'level 1' }), TODAY);
+  assert.deepEqual(reasons(minus), ['location:not_spoken']);
+  assert.deepEqual(reasons(answerQuestion(minus, 'location', '.', TODAY)), ['location:unclear']);
+  assert.deepEqual(reasons(answerQuestion(minus, 'due', 'in 999999999 days', TODAY)).includes('due:unclear'), true);
 });
 
 test('every eval case asks exactly its expected questions for its expected extraction', () => {

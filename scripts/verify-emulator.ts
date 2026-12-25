@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
 import { resolveDueDate } from '../src/domain/dueDate.ts';
-import type { SavedRecord } from '../src/domain/types.ts';
+import type { Review, SavedRecord } from '../src/domain/types.ts';
 import { adb, APP, DEVICE, ensureModels, install, kill, node, open, pid, root, screenshot, seen, tap, waitFor } from './device.ts';
 
 const APK = process.env.APK ?? 'android/app/build/outputs/apk/release/app-release.apk';
@@ -24,6 +24,7 @@ const records = (): SavedRecord[] =>
     .split('\n')
     .filter(Boolean)
     .map((line) => JSON.parse(line));
+const saved = (column: 'transcript' | 'review') => root(`sqlite3 ${DB} "select ${column} from draft"`).trim();
 const draft = () => root(`sqlite3 ${DB} "select id, transcript is not null, review is not null from draft"`).trim();
 
 const today = adb('shell', 'date', '+%Y-%m-%d').trim();
@@ -101,20 +102,32 @@ async function main() {
   pass('Discard removed the draft');
 
   say('\nKILLED WHILE THINKING  The process ends after listening, before the record is filled in');
-  await tap('home-sample-corrected');
-  await seen('extracting-screen', MODEL_TIMEOUT);
-  const heard = draft();
-  assert.match(heard, /\|1\|0$/);
-  await kill();
+  // The model may finish before the kill arrives. Then there is nothing to test, so try again.
+  for (let attempt = 1; ; attempt++) {
+    await tap('home-sample-corrected');
+    await waitFor('the transcript', () => /\|1\|[01]$/.test(draft()), MODEL_TIMEOUT);
+    await kill();
+    if (draft().endsWith('|1|0')) break;
+    assert.ok(attempt < 4, 'the model always finished before the app could be killed');
+    open();
+    await tap('review-discard');
+    await seen('home-screen');
+  }
+  // Mark the saved transcript. Only an app that goes on from it, and does not listen again, can show the mark.
+  root(`sqlite3 ${DB} "update draft set transcript = transcript || char(32) || hex(171)"`);
+  const heard = saved('transcript');
+  assert.match(heard, / 313731$/);
   open();
-  await seen('extracting-screen');
-  assert.equal(draft(), heard);
-  pass('the reopened app went on with the saved transcript and did not listen again');
   await seen('review-screen', MODEL_TIMEOUT);
-  const location = node('review-field-location')?.desc ?? node('review-field-location')?.text ?? '';
-  assert.doesNotMatch(location, /two|2/, 'the place the speaker took back must not be accepted');
+  const corrected: Review = JSON.parse(saved('review'));
+  assert.equal(corrected.transcript, heard);
+  pass('the reopened app went on with the saved transcript and did not listen again');
+  assert.match(heard, /floor (2|two)\b.*floor (4|four)\b/i);
+  if (corrected.location === null) assert.ok(corrected.questions.some(({ field }) => field === 'location'));
+  else assert.match(corrected.location, /floor (4|four)\b/i);
+  assert.doesNotMatch(corrected.location ?? '', /two|2/i, 'the place the speaker took back must not be accepted');
   assert.equal(records().length, 1);
-  pass('"floor two, sorry, floor four" did not become floor two, and nothing was saved');
+  pass(`"floor two, sorry, floor four" became ${corrected.location ?? 'a question'}, and nothing was saved`);
   screenshot('docs/screenshots/corrected.png');
   await tap('review-discard');
   await seen('home-screen');

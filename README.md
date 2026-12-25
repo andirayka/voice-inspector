@@ -63,9 +63,11 @@ were wrong **and** passed without a question.
 ## Known limits
 
 - A value that was said but belongs elsewhere passes the check. "Extinguisher by room 5, the one on
-  floor 2 is broken" can be saved with "room 5". That is why a person confirms.
+  floor 2 is broken" can be saved with "room 5". That is why a person confirms, and can tap a value to
+  correct it.
 - "Other" cannot be checked against a word, so it is only refused when a listed item was named.
-- The word lists for items and conditions are short. An unlisted word leads to an extra question.
+- The checks are short lists of English words, so they can miss a phrasing. When they are unsure they
+  ask: every negation, also a plain "not working" or "no damage", costs the inspector one extra tap.
 - English only. Accents, noise and distance from the microphone have not been tested.
 - The library that runs the models sends anonymous download statistics by default. The app turns
   that off. Hugging Face still sees the model download itself.

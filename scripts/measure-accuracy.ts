@@ -3,7 +3,7 @@
 //   npm run measure:accuracy
 // A computer voice in a silent room is easier than a person in a stairwell. Read the numbers so.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -20,6 +20,7 @@ const EMPTY: Extraction = { item: null, condition: null, location: null, problem
 
 type Measured = { id: string; transcript: string; transcribeMs: number; extraction: Extraction | null; extractMs: number; error: string | null };
 
+mkdirSync('docs/evidence', { recursive: true });
 const audio = mkdtempSync(path.join(tmpdir(), 'voice-inspector-'));
 try {
   CASES.forEach(({ id, sentence }, i) => {
@@ -71,6 +72,8 @@ try {
     languageLoadMs: raw.languageLoadMs,
     medianTranscribeMs: median(raw.results.map(({ transcribeMs }) => transcribeMs)),
     medianExtractMs: median(raw.results.map(({ extractMs }) => extractMs)),
+    // Scored as if the model had returned nothing.
+    failedExtractions: raw.results.filter(({ error }) => error !== null).length,
     wrongFieldsFromModel: unchecked,
     ...summary,
     results: scored,
@@ -79,7 +82,8 @@ try {
 
   const { results, ...numbers } = report;
   console.log(numbers);
-  for (const { case: c, transcript, extraction, review, score } of results) {
+  for (const { case: c, transcript, extraction, error, review, score } of results) {
+    if (error !== null) console.log(`\n${c.id}\n  FAILED    ${error}`);
     if (score.questionsMatch && score.wrongAndUnasked.length === 0) continue;
     console.log(`\n${c.id}\n  heard     ${transcript}\n  model     ${JSON.stringify(extraction)}`);
     console.log(`  asked     ${review.questions.map((q) => `${q.field}:${q.reason}`).join(', ') || 'nothing'}`);

@@ -27,6 +27,7 @@ export function toWords(text: string): string[] {
   return text
     .toLowerCase()
     .replace(/['’]/g, '') // "isn't" -> "isnt"
+    .replace(/-(?=\d)/g, ' minus ') // "level -1" is not "level 1"
     .split(/[^a-z0-9]+/)
     .filter((word) => word !== '')
     .map((word) => NUMBER_WORDS.get(word) ?? word.replace(/^(\d+)(st|nd|rd|th)$/, '$1')); // "5th" -> "5"
@@ -85,7 +86,8 @@ export function resolveDueDate(spoken: string, today: string): string | null {
   }
 
   if (words.length === 3 && first === 'in') {
-    const count = second === 'a' ? 1 : /^\d+$/.test(second) ? Number(second) : null;
+    const number = second === 'a' ? 1 : /^\d{1,4}$/.test(second) ? Number(second) : null;
+    const count = number !== null && number <= 3650 ? number : null; // "in 999999999 days" is not a date
     if (count !== null && (third === 'day' || third === 'days')) return formatDay(start + count);
     if (count !== null && (third === 'week' || third === 'weeks')) return formatDay(start + count * 7);
     return null;
