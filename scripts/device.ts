@@ -91,7 +91,8 @@ export const open = () => adb('shell', 'am', 'start', '-W', '-n', `${APP}/.MainA
 export async function kill() {
   const before = pid();
   root(`kill -9 ${before}`);
-  await waitFor('the process to end', () => pid() !== before);
+  // Until Android itself knows, it would send the next start to the dying screen and then close it.
+  await waitFor('Android to notice', () => !adb('shell', 'dumpsys', 'activity', 'processes').includes(`${before}:${APP}/`));
 }
 
 /** Installs over an existing version, so that downloaded models stay. */
