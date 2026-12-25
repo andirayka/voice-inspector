@@ -6,10 +6,9 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 
 import { resolveDueDate } from '../src/domain/dueDate.ts';
 import type { Review, SavedRecord } from '../src/domain/types.ts';
-import { adb, APP, DEVICE, ensureModels, install, kill, node, open, pid, root, screenshot, scrollTo, seen, tap, tapNode, waitFor } from './device.ts';
+import { adb, APP, DB, DEVICE, ensureModels, forgetRecords, install, kill, node, open, pid, root, screenshot, scrollTo, seen, tap, tapNode, waitFor } from './device.ts';
 
 const APK = process.env.APK ?? 'android/app/build/outputs/apk/release/app-release.apk';
-const DB = `/data/data/${APP}/files/SQLite/voice-inspector.db`;
 const MODEL_TIMEOUT = 180_000; // an emulator that swaps memory is slow
 
 const lines: string[] = [];
@@ -51,8 +50,7 @@ async function main() {
   install(APK);
   adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'disable');
   await ensureModels();
-  adb('shell', 'am', 'force-stop', APP);
-  root(`rm -f ${DB} ${DB}-wal ${DB}-shm`);
+  forgetRecords();
   adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'enable');
 
   say('\nOFFLINE  Everything below runs in airplane mode');
@@ -77,7 +75,6 @@ async function main() {
   assert.match(door.location, /floor (3|three)/i);
   assert.equal(door.dueDate, resolveDueDate('Friday', today));
   pass(`the record matches the sentence: ${JSON.stringify(door)}`);
-  screenshot('docs/screenshots/saved.png');
 
   say('\nUNCLEAR  "Something is wrong with the extinguisher"');
   await review('vague');
@@ -129,7 +126,6 @@ async function main() {
   assert.doesNotMatch(corrected.location ?? '', /two|2/i, 'the place the speaker took back must not be accepted');
   assert.equal(records().length, 1);
   pass(`"floor two, sorry, floor four" became ${corrected.location ?? 'a question'}, and nothing was saved`);
-  screenshot('docs/screenshots/corrected.png');
   await tap('review-discard');
   await seen('home-screen');
 

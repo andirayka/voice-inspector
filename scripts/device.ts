@@ -4,6 +4,7 @@ import { writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 export const APP = 'com.andirayka.voiceinspector';
+export const DB = `/data/data/${APP}/files/SQLite/voice-inspector.db`;
 export const DEVICE = process.env.DEVICE ?? process.env.ANDROID_SERIAL ?? 'emulator-5554';
 const BIG = 32 * 1024 * 1024;
 
@@ -89,6 +90,12 @@ export const pid = () => {
   }
 };
 export const open = () => adb('shell', 'am', 'start', '-W', '-n', `${APP}/.MainActivity`);
+
+/** Stops the app and deletes its records. An unfinished draft would open instead of the home screen. */
+export function forgetRecords() {
+  adb('shell', 'am', 'force-stop', APP);
+  root(`rm -f ${DB} ${DB}-wal ${DB}-shm`);
+}
 
 /** Ends the process as Android does under memory pressure. This is not a force-stop. */
 export async function kill() {

@@ -5,7 +5,15 @@ filled-in inspection record in airplane mode: speech recognition and a small lan
 on the phone. The model sometimes invents things, so plain code checks every value against the words
 that were really said, and a person confirms before anything is saved.
 
-**Status: built and unit tested. The full emulator check and the phone checks have not been run yet.**
+**Status: built, unit tested, and checked end to end on an Android 16 emulator in airplane mode
+([log](docs/evidence/verify-emulator.log)). Nothing has run on a phone yet.**
+
+| Every value was said | Something is missing |
+| --- | --- |
+| ![The spoken sentence, and under it five filled-in fields that can be tapped to correct them](docs/screenshots/review.png) | ![The spoken sentence, and questions marked "needs you" with buttons to choose an answer](docs/screenshots/questions.png) |
+
+On the right the word "extinguisher" was heard, but the model left the item empty. The code does not
+guess for it. It asks.
 
 ## How it works
 
@@ -58,7 +66,22 @@ covers a complete sentence, a double tap on Confirm, an open question, the proce
 model step and during the review, a corrected place, and Cancel.
 
 `measure:accuracy` runs 30 fixed sentences and reports the number that matters most: values that
-were wrong **and** passed without a question.
+were wrong **and** passed without a question. One run on the emulator, with two computer voices and
+no noise ([every answer](docs/evidence/accuracy.json)):
+
+| Field | Wrong from the model | Of those, passed without a question |
+| --- | --- | --- |
+| Item | 4 of 30 | 0 |
+| Condition | 4 of 30 | 0 |
+| Due date | 3 of 30 | 0 |
+| Location | 7 of 30 | 4 |
+| Problem | 15 of 30 | 11 |
+
+The check catches invented values, not poor choices among words that were said. Most of the 15 that
+passed were of that kind: "broken" where the speaker also said "the light is out", or "fine" as the
+name of a problem. The price of the check is extra
+questions: the review asked exactly the expected ones in 12 of the 30 cases. The sentences include
+corrections, negations and off-topic speech on purpose, so this is not an average working day.
 
 ## Known limits
 

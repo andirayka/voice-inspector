@@ -1,0 +1,25 @@
+2026-12-25T08:11:46.076Z  emulator-5556  API 36  release build
+
+OFFLINE  Everything below runs in airplane mode
+  PASS  Android reports no active network
+
+COMPLETE  A sentence with every fact
+  PASS  the review is on screen and nothing is saved yet
+  PASS  two fast taps on Confirm made one record
+  PASS  the record matches the sentence: {"transcript":"Fire door on floor 3, the closer is loose. Fix it by Friday.","problem":"loose","dueDate":"2027-01-01","id":"fac55745-228e-4044-bd2f-b34dde033778","item":"fire_door","condition":"damaged","location":"floor 3","confirmedAt":"2026-12-25T08:13:08.073Z"}
+
+UNCLEAR  "Something is wrong with the extinguisher"
+  PASS  the app asks for the place, and Confirm does nothing while a question is open
+
+KILLED IN REVIEW  The process ends while a question is open
+  PASS  the reopened app shows the same question, and nothing was saved
+  PASS  Discard removed the draft
+
+KILLED WHILE THINKING  The process ends after listening, before the record is filled in
+  PASS  the reopened app went on with the saved transcript and did not listen again
+  PASS  "floor two, sorry, floor four" became floor four, and nothing was saved
+
+CANCEL  While the model works
+  PASS  Cancel went home and left no draft
+
+ALL SCENARIOS PASSED

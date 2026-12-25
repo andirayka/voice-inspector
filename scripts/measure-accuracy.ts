@@ -11,7 +11,7 @@ import { buildReview } from '../src/domain/review.ts';
 import type { Extraction } from '../src/domain/types.ts';
 import { CASES } from '../src/eval/cases.ts';
 import { scoreCase, summarise } from '../src/eval/score.ts';
-import { adb, APP, DEVICE, ensureModels, install, node, open, root, seen, tap, waitFor } from './device.ts';
+import { adb, APP, DEVICE, ensureModels, forgetRecords, install, node, open, root, seen, tap, waitFor } from './device.ts';
 
 const APK = process.env.APK ?? 'android/app/build/outputs/apk/release/app-release.apk';
 const FOLDER = `/storage/emulated/0/Android/data/${APP}/files/accuracy`;
@@ -37,7 +37,7 @@ try {
   root(`chown -R $(stat -c %u /data/data/${APP}) ${FOLDER.replace('/storage/emulated', '/data/media')}`);
 
   adb('shell', 'cmd', 'connectivity', 'airplane-mode', 'enable');
-  adb('shell', 'am', 'force-stop', APP);
+  forgetRecords();
   open();
   await seen('home-screen');
   await tap('accuracy-start');

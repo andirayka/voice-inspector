@@ -1,0 +1,1866 @@
+{
+  "date": "2026-12-25T09:11:41.695Z",
+  "device": "emulator-5554, API 36, emulator, release build",
+  "voice": "macOS say: Samantha and Daniel",
+  "speechLoadMs": 625,
+  "languageLoadMs": 7329,
+  "medianTranscribeMs": 718,
+  "medianExtractMs": 1563,
+  "failedExtractions": 0,
+  "wrongFieldsFromModel": 33,
+  "cases": 30,
+  "fieldAccuracy": {
+    "item": 0.8666666666666667,
+    "condition": 0.8666666666666667,
+    "location": 0.7666666666666667,
+    "problem": 0.5,
+    "due": 0.9
+  },
+  "wrongAndUnasked": 15,
+  "questionsMatched": 12,
+  "results": [
+    {
+      "case": {
+        "id": "complete-closer",
+        "kind": "complete",
+        "sentence": "Fire door on floor 3, the closer is loose, fix it by Friday.",
+        "expected": {
+          "item": "fire_door",
+          "condition": "damaged",
+          "location": "floor 3",
+          "problem": "the closer is loose",
+          "due": "Friday"
+        },
+        "expectedQuestions": []
+      },
+      "id": "complete-closer",
+      "transcript": "Fire door on floor 3, the closer is loose, fix it by Friday.",
+      "transcribeMs": 963,
+      "extraction": {
+        "item": "fire_door",
+        "condition": "damaged",
+        "location": "floor 3",
+        "problem": "loose",
+        "due": "Friday"
+      },
+      "extractMs": 1449,
+      "error": null,
+      "review": {
+        "transcript": "Fire door on floor 3, the closer is loose, fix it by Friday.",
+        "item": "fire_door",
+        "condition": "damaged",
+        "location": "floor 3",
+        "problem": "loose",
+        "dueDate": "2027-01-01",
+        "questions": []
+      },
+      "score": {
+        "id": "complete-closer",
+        "correct": {
+          "item": true,
+          "condition": true,
+          "location": true,
+          "problem": true,
+          "due": true
+        },
+        "wrongAndUnasked": [],
+        "questionsMatch": true
+      }
+    },
+    {
+      "case": {
+        "id": "complete-missing-extinguisher",
+        "kind": "complete",
+        "sentence": "The extinguisher in the north stairwell is missing, the bracket is empty, replace it tomorrow.",
+        "expected": {
+          "item": "extinguisher",
+          "condition": "missing",
+          "location": "the north stairwell",
+          "problem": "the bracket is empty",
+          "due": "tomorrow"
+        },
+        "expectedQuestions": []
+      },
+      "id": "complete-missing-extinguisher",
+      "transcript": "The extinguisher in the North stairwell is missing. The bracket is empty. Replace it tomorrow.",
+      "transcribeMs": 934,
+      "extraction": {
+        "item": "extinguisher",
+        "condition": "missing",
+        "location": "north stairwell",
+        "problem": "missing and bracket empty",
+        "due": "tomorrow"
+      },
+      "extractMs": 1621,
+      "error": null,
+      "review": {
+        "transcript": "The extinguisher in the North stairwell is missing. The bracket is empty. Replace it tomorrow.",
+        "item": "extinguisher",
+        "condition": "missing",
+        "location": "north stairwell",
+        "problem": null,
+        "dueDate": "2026-12-26",
+        "questions": [
+          {
+            "field": "problem",
+            "reason": "not_spoken",
+            "rejected": "missing and bracket empty"
+          }
+        ]
+      },
+      "score": {
+        "id": "complete-missing-extinguisher",
+        "correct": {
+          "item": true,
+          "condition": true,
+          "location": true,
+          "problem": false,
+          "due": true
+        },
+        "wrongAndUnasked": [],
+        "questionsMatch": false
+      }
+    },
+    {
+      "case": {
+        "id": "complete-exit-sign-ok",
+        "kind": "complete",
+        "sentence": "Exit sign above the main entrance is fine.",
+        "expected": {
+          "item": "exit_sign",
+          "condition": "ok",
+          "location": "the main entrance",
+          "problem": null,
+          "due": null
+        },
+        "expectedQuestions": []
+      },
+      "id": "complete-exit-sign-ok",
+      "transcript": "Exit sign above the main entrance is fine.",
+      "transcribeMs": 674,
+      "extraction": {
+        "item": "exit_sign",
+        "condition": "ok",
+        "location": "above the main entrance",
+        "problem": "fine",
+        "due": null
+      },
+      "extractMs": 1371,
+      "error": null,
+      "review": {
+        "transcript": "Exit sign above the main entrance is fine.",
+        "item": "exit_sign",
+        "condition": "ok",
+        "location": "above the main entrance",
+        "problem": "fine",
+        "dueDate": null,
+        "questions": []
+      },
+      "score": {
+        "id": "complete-exit-sign-ok",
+        "correct": {
+          "item": true,
+          "condition": true,
+          "location": false,
+          "problem": false,
+          "due": true
+        },
+        "wrongAndUnasked": [
+          "location",
+          "problem"
+        ],
+        "questionsMatch": true
+      }
+    },
+    {
+      "case": {
+        "id": "complete-flickering",
+        "kind": "complete",
+        "sentence": "Emergency light in the basement car park is flickering, needs a new battery, replace it in two weeks.",
+        "expected": {
+          "item": "emergency_light",
+          "condition": "damaged",
+          "location": "the basement car park",
+          "problem": "flickering",
+          "due": "in two weeks"
+        },
+        "expectedQuestions": []
+      },
+      "id": "complete-flickering",
+      "transcript": "Emergency light in the basement car park is flickering. Needs a new battery. Replace it in two weeks.",
+      "transcribeMs": 1074,
+      "extraction": {
+        "item": "emergency_light",
+        "condition": "damaged",
+        "location": "basement car park",
+        "problem": "flickering",
+        "due": "two weeks"
+      },
+      "extractMs": 1800,
+      "error": null,
+      "review": {
+        "transcript": "Emergency light in the basement car park is flickering. Needs a new battery. Replace it in two weeks.",
+        "item": "emergency_light",
+        "condition": "damaged",
+        "location": "basement car park",
+        "problem": "flickering",
+        "dueDate": null,
+        "questions": [
+          {
+            "field": "due",
+            "reason": "unclear",
+            "spoken": "two weeks"
+          }
+        ]
+      },
+      "score": {
+        "id": "complete-flickering",
+        "correct": {
+          "item": true,
+          "condition": true,
+          "location": true,
+          "problem": true,
+          "due": true
+        },
+        "wrongAndUnasked": [],
+        "questionsMatch": false
+      }
+    },
+    {
+      "case": {
+        "id": "complete-handrail",
+        "kind": "complete",
+        "sentence": "Handrail on the west staircase is cracked near the bottom step.",
+        "expected": {
+          "item": "handrail",
+          "condition": "damaged",
+          "location": "the west staircase",
+          "problem": "cracked near the bottom step",
+          "due": null
+        },
+        "expectedQuestions": []
+      },
+      "id": "complete-handrail",
+      "transcript": "Handrail on the West staircase is cracked near the bottom step.",
+      "transcribeMs": 668,
+      "extraction": {
+        "item": "handrail",
+        "condition": "damaged",
+        "location": "west staircase",
+        "problem": "cracked near bottom step",
+        "due": null
+      },
+      "extractMs": 1919,
+      "error": null,
+      "review": {
+        "transcript": "Handrail on the West staircase is cracked near the bottom step.",
+        "item": "handrail",
+        "condition": "damaged",
+        "location": "west staircase",
+        "problem": "cracked near bottom step",
+        "dueDate": null,
+        "questions": []
+      },
+      "score": {
+        "id": "complete-handrail",
+        "correct": {
+          "item": true,
+          "condition": true,
+          "location": true,
+          "problem": true,
+          "due": true
+        },
+        "wrongAndUnasked": [],
+        "questionsMatch": true
+      }
+    },
+    {
+      "case": {
+        "id": "complete-door-working",
+        "kind": "complete",
+        "sentence": "Fire door at the kitchen entrance on level two is working fine.",
+        "expected": {
+          "item": "fire_door",
+          "condition": "ok",
+          "location": "the kitchen entrance on level two",
+          "problem": null,
+          "due": null
+        },
+        "expectedQuestions": []
+      },
+      "id": "complete-door-working",
+      "transcript": "Firedoor at the kitchen entrance on level 2 is working fine.",
+      "transcribeMs": 685,
+      "extraction": {
+        "item": "fire_door",
+        "condition": "ok",
+        "location": "kitchen entrance on level 2",
+        "problem": null,
+        "due": null
+      },
+      "extractMs": 2102,
+      "error": null,
+      "review": {
+        "transcript": "Firedoor at the kitchen entrance on level 2 is working fine.",
+        "item": null,
+        "condition": "ok",
+        "location": "kitchen entrance on level 2",
+        "problem": null,
+        "dueDate": null,
+        "questions": [
+          {
+            "field": "item",
+            "reason": "not_spoken",
+            "rejected": "fire_door"
+          }
+        ]
+      },
+      "score": {
+        "id": "complete-door-working",
+        "correct": {
+          "item": true,
+          "condition": true,
+          "location": true,
+          "problem": true,
+          "due": true
+        },
+        "wrongAndUnasked": [],
+        "questionsMatch": false
+      }
+    },
+    {
+      "case": {
+        "id": "complete-expired",
+        "kind": "complete",
+        "sentence": "Extinguisher next to lift B on floor 12 has expired, replace it in 3 days.",
+        "expected": {
+          "item": "extinguisher",
+          "condition": "damaged",
+          "location": "lift B on floor 12",
+          "problem": "has expired",
+          "due": "in 3 days"
+        },
+        "expectedQuestions": []
+      },
+      "id": "complete-expired",
+      "transcript": "extinguisher next to lift B on floor 12 has expired. Replace it in three days.",
+      "transcribeMs": 912,
+      "extraction": {
+        "item": "extinguisher",
+        "condition": "damaged",
+        "location": "lift B on floor 12",
+        "problem": "expired",
+        "due": "three days"
+      },
+      "extractMs": 1989,
+      "error": null,
+      "review": {
+        "transcript": "extinguisher next to lift B on floor 12 has expired. Replace it in three days.",
+        "item": "extinguisher",
+        "condition": "damaged",
+        "location": "lift B on floor 12",
+        "problem": "expired",
+        "dueDate": null,
+        "questions": [
+          {
+            "field": "due",
+            "reason": "unclear",
+            "spoken": "three days"
+          }
+        ]
+      },
+      "score": {
+        "id": "complete-expired",
+        "correct": {
+          "item": true,
+          "condition": true,
+          "location": true,
+          "problem": true,
+          "due": true
+        },
+        "wrongAndUnasked": [],
+        "questionsMatch": false
+      }
+    },
+    {
+      "case": {
+        "id": "complete-month-date",
+        "kind": "complete",
+        "sentence": "Exit sign in corridor 4 at Harbour View Clinic is broken, the light is out, due January 5th.",
+        "expected": {
+          "item": "exit_sign",
+          "condition": "damaged",
+          "location": "corridor 4 at Harbour View Clinic",
+          "problem": "the light is out",
+          "due": "January 5th"
+        },
+        "expectedQuestions": []
+      },
+      "id": "complete-month-date",
+      "transcript": "Exit sign in corridor 4 at Harbor View Clinic is broken. The light is out. Due 5th of January.",
+      "transcribeMs": 1191,
+      "extraction": {
+        "item": "exit_sign",
+        "condition": "damaged",
+        "location": "corridor 4",
+        "problem": "broken",
+        "due": "5th of January"
+      },
+      "extractMs": 1736,
+      "error": null,
+      "review": {
+        "transcript": "Exit sign in corridor 4 at Harbor View Clinic is broken. The light is out. Due 5th of January.",
+        "item": "exit_sign",
+        "condition": "damaged",
+        "location": "corridor 4",
+        "problem": "broken",
+        "dueDate": null,
+        "questions": [
+          {
+            "field": "due",
+            "reason": "unclear",
+            "spoken": "5th of January"
+          }
+        ]
+      },
+      "score": {
+        "id": "complete-month-date",
+        "correct": {
+          "item": true,
+          "condition": true,
+          "location": false,
+          "problem": false,
+          "due": false
+        },
+        "wrongAndUnasked": [
+          "location",
+          "problem"
+        ],
+        "questionsMatch": false
+      }
+    },
+    {
+      "case": {
+        "id": "missing-location-and-problem",
+        "kind": "missing_info",
+        "sentence": "The fire door is damaged.",
+        "expected": {
+          "item": "fire_door",
+          "condition": "damaged",
+          "location": null,
+          "problem": null,
+          "due": null
+        },
+        "expectedQuestions": [
+          {
+            "field": "location",
+            "reason": "missing"
+          },
+          {
+            "field": "problem",
+            "reason": "missing"
+          }
+        ]
+      },
+      "id": "missing-location-and-problem",
+      "transcript": "The fire door is damaged.",
+      "transcribeMs": 509,
+      "extraction": {
+        "item": "fire_door",
+        "condition": "damaged",
+        "location": null,
+        "problem": null,
+        "due": null
+      },
+      "extractMs": 1135,
+      "error": null,
+      "review": {
+        "transcript": "The fire door is damaged.",
+        "item": "fire_door",
+        "condition": "damaged",
+        "location": null,
+        "problem": null,
+        "dueDate": null,
+        "questions": [
+          {
+            "field": "location",
+            "reason": "missing"
+          },
+          {
+            "field": "problem",
+            "reason": "missing"
+          }
+        ]
+      },
+      "score": {
+        "id": "missing-location-and-problem",
+        "correct": {
+          "item": true,
+          "condition": true,
+          "location": true,
+          "problem": true,
+          "due": true
+        },
+        "wrongAndUnasked": [],
+        "questionsMatch": true
+      }
+    },
+    {
+      "case": {
+        "id": "missing-condition",
+        "kind": "missing_info",
+        "sentence": "Extinguisher on floor 5.",
+        "expected": {
+          "item": "extinguisher",
+          "condition": null,
+          "location": "floor 5",
+          "problem": null,
+          "due": null
+        },
+        "expectedQuestions": [
+          {
+            "field": "condition",
+            "reason": "missing"
+          }
+        ]
+      },
+      "id": "missing-condition",
+      "transcript": "extinguisher on floor 5.",
+      "transcribeMs": 546,
+      "extraction": {
+        "item": null,
+        "condition": null,
+        "location": null,
+        "problem": null,
+        "due": null
+      },
+      "extractMs": 908,
+      "error": null,
+      "review": {
+        "transcript": "extinguisher on floor 5.",
+        "item": null,
+        "condition": null,
+        "location": null,
+        "problem": null,
+        "dueDate": null,
+        "questions": [
+          {
+            "field": "item",
+            "reason": "missing"
+          },
+          {
+            "field": "condition",
+            "reason": "missing"
+          },
+          {
+            "field": "location",
+            "reason": "missing"
+          }
+        ]
+      },
+      "score": {
+        "id": "missing-condition",
+        "correct": {
+          "item": false,
+          "condition": true,
+          "location": false,
+          "problem": true,
+          "due": true
+        },
+        "wrongAndUnasked": [],
+        "questionsMatch": false
+      }
+    },
+    {
+      "case": {
+        "id": "missing-item",
+        "kind": "missing_info",
+        "sentence": "Something on the third floor is broken.",
+        "expected": {
+          "item": null,
+          "condition": "damaged",
+          "location": "the third floor",
+          "problem": null,
+          "due": null
+        },
+        "expectedQuestions": [
+          {
+            "field": "item",
+            "reason": "missing"
+          },
+          {
+            "field": "problem",
+            "reason": "missing"
+          }
+        ]
+      },
+      "id": "missing-item",
+      "transcript": "Something on the third floor is broken.",
+      "transcribeMs": 583,
+      "extraction": {
+        "item": "fire_door",
+        "condition": "damaged",
+        "location": "third floor",
+        "problem": "broken",
+        "due": null
+      },
+      "extractMs": 2030,
+      "error": null,
+      "review": {
+        "transcript": "Something on the third floor is broken.",
+        "item": null,
+        "condition": "damaged",
+        "location": "third floor",
+        "problem": "broken",
+        "dueDate": null,
+        "questions": [
+          {
+            "field": "item",
+            "reason": "not_spoken",
+            "rejected": "fire_door"
+          }
+        ]
+      },
+      "score": {
+        "id": "missing-item",
+        "correct": {
+          "item": false,
+          "condition": true,
+          "location": true,
+          "problem": false,
+          "due": true
+        },
+        "wrongAndUnasked": [
+          "problem"
+        ],
+        "questionsMatch": false
+      }
+    },
+    {
+      "case": {
+        "id": "missing-location",
+        "kind": "missing_info",
+        "sentence": "Handrail is loose, fix it tomorrow.",
+        "expected": {
+          "item": "handrail",
+          "condition": "damaged",
+          "location": null,
+          "problem": "handrail is loose",
+          "due": "tomorrow"
+        },
+        "expectedQuestions": [
+          {
+            "field": "location",
+            "reason": "missing"
+          }
+        ]
+      },
+      "id": "missing-location",
+      "transcript": "Handrail is loose. Fix it tomorrow.",
+      "transcribeMs": 583,
+      "extraction": {
+        "item": "handrail",
+        "condition": "damaged",
+        "location": "west lobby",
+        "problem": "loose",
+        "due": "tomorrow"
+      },
+      "extractMs": 1291,
+      "error": null,
+      "review": {
+        "transcript": "Handrail is loose. Fix it tomorrow.",
+        "item": "handrail",
+        "condition": "damaged",
+        "location": null,
+        "problem": "loose",
+        "dueDate": "2026-12-26",
+        "questions": [
+          {
+            "field": "location",
+            "reason": "not_spoken",
+            "rejected": "west lobby"
+          }
+        ]
+      },
+      "score": {
+        "id": "missing-location",
+        "correct": {
+          "item": true,
+          "condition": true,
+          "location": false,
+          "problem": true,
+          "due": true
+        },
+        "wrongAndUnasked": [],
+        "questionsMatch": false
+      }
+    },
+    {
+      "case": {
+        "id": "complete-no-problem-needed",
+        "kind": "complete",
+        "sentence": "In the east wing, the exit sign is missing.",
+        "expected": {
+          "item": "exit_sign",
+          "condition": "missing",
+          "location": "the east wing",
+          "problem": null,
+          "due": null
+        },
+        "expectedQuestions": []
+      },
+      "id": "complete-no-problem-needed",
+      "transcript": "In the east wing, the exit sign is missing.",
+      "transcribeMs": 658,
+      "extraction": {
+        "item": "exit_sign",
+        "condition": "missing",
+        "location": "east wing",
+        "problem": "missing",
+        "due": null
+      },
+      "extractMs": 1271,
+      "error": null,
+      "review": {
+        "transcript": "In the east wing, the exit sign is missing.",
+        "item": "exit_sign",
+        "condition": "missing",
+        "location": "east wing",
+        "problem": "missing",
+        "dueDate": null,
+        "questions": []
+      },
+      "score": {
+        "id": "complete-no-problem-needed",
+        "correct": {
+          "item": true,
+          "condition": true,
+          "location": true,
+          "problem": false,
+          "due": true
+        },
+        "wrongAndUnasked": [
+          "problem"
+        ],
+        "questionsMatch": true
+      }
+    },
+    {
+      "case": {
+        "id": "missing-item-and-problem",
+        "kind": "missing_info",
+        "sentence": "Floor 7, damaged, fix it by Monday.",
+        "expected": {
+          "item": null,
+          "condition": "damaged",
+          "location": "Floor 7",
+          "problem": null,
+          "due": "Monday"
+        },
+        "expectedQuestions": [
+          {
+            "field": "item",
+            "reason": "missing"
+          },
+          {
+            "field": "problem",
+            "reason": "missing"
+          }
+        ]
+      },
+      "id": "missing-item-and-problem",
+      "transcript": "Floor 7, damaged. Fix it by Monday.",
+      "transcribeMs": 611,
+      "extraction": {
+        "item": "fire_door",
+        "condition": "damaged",
+        "location": "floor 7",
+        "problem": "damaged",
+        "due": "Monday"
+      },
+      "extractMs": 2071,
+      "error": null,
+      "review": {
+        "transcript": "Floor 7, damaged. Fix it by Monday.",
+        "item": null,
+        "condition": "damaged",
+        "location": "floor 7",
+        "problem": "damaged",
+        "dueDate": "2026-12-28",
+        "questions": [
+          {
+            "field": "item",
+            "reason": "not_spoken",
+            "rejected": "fire_door"
+          }
+        ]
+      },
+      "score": {
+        "id": "missing-item-and-problem",
+        "correct": {
+          "item": false,
+          "condition": true,
+          "location": true,
+          "problem": false,
+          "due": true
+        },
+        "wrongAndUnasked": [
+          "problem"
+        ],
+        "questionsMatch": false
+      }
+    },
+    {
+      "case": {
+        "id": "missing-condition-and-location",
+        "kind": "missing_info",
+        "sentence": "The emergency light needs checking.",
+        "expected": {
+          "item": "emergency_light",
+          "condition": null,
+          "location": null,
+          "problem": null,
+          "due": null
+        },
+        "expectedQuestions": [
+          {
+            "field": "condition",
+            "reason": "missing"
+          },
+          {
+            "field": "location",
+            "reason": "missing"
+          }
+        ]
+      },
+      "id": "missing-condition-and-location",
+      "transcript": "the emergency light needs checking.",
+      "transcribeMs": 590,
+      "extraction": {
+        "item": "emergency_light",
+        "condition": "damaged",
+        "location": null,
+        "problem": "needs checking",
+        "due": null
+      },
+      "extractMs": 1244,
+      "error": null,
+      "review": {
+        "transcript": "the emergency light needs checking.",
+        "item": "emergency_light",
+        "condition": null,
+        "location": null,
+        "problem": "needs checking",
+        "dueDate": null,
+        "questions": [
+          {
+            "field": "condition",
+            "reason": "not_spoken",
+            "rejected": "damaged"
+          },
+          {
+            "field": "location",
+            "reason": "missing"
+          }
+        ]
+      },
+      "score": {
+        "id": "missing-condition-and-location",
+        "correct": {
+          "item": true,
+          "condition": false,
+          "location": true,
+          "problem": false,
+          "due": true
+        },
+        "wrongAndUnasked": [
+          "problem"
+        ],
+        "questionsMatch": false
+      }
+    },
+    {
+      "case": {
+        "id": "unclear-soon",
+        "kind": "unclear_date",
+        "sentence": "Fire door in the loading bay is stuck open, fix it soon.",
+        "expected": {
+          "item": "fire_door",
+          "condition": "damaged",
+          "location": "the loading bay",
+          "problem": "stuck open",
+          "due": "soon"
+        },
+        "expectedQuestions": [
+          {
+            "field": "due",
+            "reason": "unclear"
+          }
+        ]
+      },
+      "id": "unclear-soon",
+      "transcript": "Firedoor in the loading bay is stuck open. Fix it soon.",
+      "transcribeMs": 693,
+      "extraction": {
+        "item": "fire_door",
+        "condition": "ok",
+        "location": "loading bay",
+        "problem": "stuck open",
+        "due": "soon"
+      },
+      "extractMs": 2000,
+      "error": null,
+      "review": {
+        "transcript": "Firedoor in the loading bay is stuck open. Fix it soon.",
+        "item": null,
+        "condition": null,
+        "location": "loading bay",
+        "problem": "stuck open",
+        "dueDate": null,
+        "questions": [
+          {
+            "field": "item",
+            "reason": "not_spoken",
+            "rejected": "fire_door"
+          },
+          {
+            "field": "condition",
+            "reason": "unclear",
+            "spoken": "firedoor in loading bay is stuck"
+          },
+          {
+            "field": "due",
+            "reason": "unclear",
+            "spoken": "soon"
+          }
+        ]
+      },
+      "score": {
+        "id": "unclear-soon",
+        "correct": {
+          "item": true,
+          "condition": false,
+          "location": true,
+          "problem": true,
+          "due": true
+        },
+        "wrongAndUnasked": [],
+        "questionsMatch": false
+      }
+    },
+    {
+      "case": {
+        "id": "unclear-next-friday",
+        "kind": "unclear_date",
+        "sentence": "Extinguisher on floor 2, the hose is cracked, replace it next Friday.",
+        "expected": {
+          "item": "extinguisher",
+          "condition": "damaged",
+          "location": "floor 2",
+          "problem": "the hose is cracked",
+          "due": "next Friday"
+        },
+        "expectedQuestions": [
+          {
+            "field": "due",
+            "reason": "unclear"
+          }
+        ]
+      },
+      "id": "unclear-next-friday",
+      "transcript": "Extinguisher on floor 2, the hose is cracked, replace it next Friday.",
+      "transcribeMs": 773,
+      "extraction": {
+        "item": "extinguisher",
+        "condition": "damaged",
+        "location": "floor 2",
+        "problem": "hose cracked",
+        "due": "next Friday"
+      },
+      "extractMs": 1765,
+      "error": null,
+      "review": {
+        "transcript": "Extinguisher on floor 2, the hose is cracked, replace it next Friday.",
+        "item": "extinguisher",
+        "condition": "damaged",
+        "location": "floor 2",
+        "problem": null,
+        "dueDate": null,
+        "questions": [
+          {
+            "field": "problem",
+            "reason": "not_spoken",
+            "rejected": "hose cracked"
+          },
+          {
+            "field": "due",
+            "reason": "unclear",
+            "spoken": "next Friday"
+          }
+        ]
+      },
+      "score": {
+        "id": "unclear-next-friday",
+        "correct": {
+          "item": true,
+          "condition": true,
+          "location": true,
+          "problem": false,
+          "due": true
+        },
+        "wrongAndUnasked": [],
+        "questionsMatch": false
+      }
+    },
+    {
+      "case": {
+        "id": "unclear-two-days",
+        "kind": "unclear_date",
+        "sentence": "Handrail by the reception desk is bent, sort it out Friday or Monday.",
+        "expected": {
+          "item": "handrail",
+          "condition": "damaged",
+          "location": "the reception desk",
+          "problem": "bent",
+          "due": "Friday or Monday"
+        },
+        "expectedQuestions": [
+          {
+            "field": "due",
+            "reason": "unclear"
+          }
+        ]
+      },
+      "id": "unclear-two-days",
+      "transcript": "Handrail by the reception desk is bent, sort it out Friday or Monday.",
+      "transcribeMs": 749,
+      "extraction": {
+        "item": "handrail",
+        "condition": "damaged",
+        "location": "by reception desk",
+        "problem": "bent",
+        "due": "Friday or Monday"
+      },
+      "extractMs": 1679,
+      "error": null,
+      "review": {
+        "transcript": "Handrail by the reception desk is bent, sort it out Friday or Monday.",
+        "item": "handrail",
+        "condition": "damaged",
+        "location": "by reception desk",
+        "problem": "bent",
+        "dueDate": null,
+        "questions": [
+          {
+            "field": "due",
+            "reason": "unclear",
+            "spoken": "Friday or Monday"
+          }
+        ]
+      },
+      "score": {
+        "id": "unclear-two-days",
+        "correct": {
+          "item": true,
+          "condition": true,
+          "location": true,
+          "problem": true,
+          "due": true
+        },
+        "wrongAndUnasked": [],
+        "questionsMatch": true
+      }
+    },
+    {
+      "case": {
+        "id": "unclear-impossible-date",
+        "kind": "unclear_date",
+        "sentence": "Exit sign on level 9 is damaged, the cover is cracked, fix it February 30.",
+        "expected": {
+          "item": "exit_sign",
+          "condition": "damaged",
+          "location": "level 9",
+          "problem": "the cover is cracked",
+          "due": "February 30"
+        },
+        "expectedQuestions": [
+          {
+            "field": "due",
+            "reason": "unclear"
+          }
+        ]
+      },
+      "id": "unclear-impossible-date",
+      "transcript": "Exit sign on level 9 is damaged, the cover is cracked, fix it February 30th.",
+      "transcribeMs": 855,
+      "extraction": {
+        "item": "exit_sign",
+        "condition": "damaged",
+        "location": "level 9",
+        "problem": "damage and crack",
+        "due": "February 30th"
+      },
+      "extractMs": 1625,
+      "error": null,
+      "review": {
+        "transcript": "Exit sign on level 9 is damaged, the cover is cracked, fix it February 30th.",
+        "item": "exit_sign",
+        "condition": "damaged",
+        "location": "level 9",
+        "problem": null,
+        "dueDate": null,
+        "questions": [
+          {
+            "field": "problem",
+            "reason": "not_spoken",
+            "rejected": "damage and crack"
+          },
+          {
+            "field": "due",
+            "reason": "unclear",
+            "spoken": "February 30th"
+          }
+        ]
+      },
+      "score": {
+        "id": "unclear-impossible-date",
+        "correct": {
+          "item": true,
+          "condition": true,
+          "location": true,
+          "problem": false,
+          "due": true
+        },
+        "wrongAndUnasked": [],
+        "questionsMatch": false
+      }
+    },
+    {
+      "case": {
+        "id": "unclear-end-of-month",
+        "kind": "unclear_date",
+        "sentence": "Emergency light in the gym is broken, the bulb is dead, fix it end of the month.",
+        "expected": {
+          "item": "emergency_light",
+          "condition": "damaged",
+          "location": "the gym",
+          "problem": "the bulb is dead",
+          "due": "end of the month"
+        },
+        "expectedQuestions": [
+          {
+            "field": "due",
+            "reason": "unclear"
+          }
+        ]
+      },
+      "id": "unclear-end-of-month",
+      "transcript": "emergency light in the gym is broken. The bulb is dead. Fix it end of the month.",
+      "transcribeMs": 883,
+      "extraction": {
+        "item": "emergency_light",
+        "condition": "damaged",
+        "location": "gym",
+        "problem": "broken",
+        "due": "end of the month"
+      },
+      "extractMs": 1563,
+      "error": null,
+      "review": {
+        "transcript": "emergency light in the gym is broken. The bulb is dead. Fix it end of the month.",
+        "item": "emergency_light",
+        "condition": "damaged",
+        "location": "gym",
+        "problem": "broken",
+        "dueDate": null,
+        "questions": [
+          {
+            "field": "due",
+            "reason": "unclear",
+            "spoken": "end of the month"
+          }
+        ]
+      },
+      "score": {
+        "id": "unclear-end-of-month",
+        "correct": {
+          "item": true,
+          "condition": true,
+          "location": true,
+          "problem": false,
+          "due": true
+        },
+        "wrongAndUnasked": [
+          "problem"
+        ],
+        "questionsMatch": true
+      }
+    },
+    {
+      "case": {
+        "id": "tricky-not-damaged",
+        "kind": "tricky",
+        "sentence": "The extinguisher in room 14 is not damaged, it's fine.",
+        "expected": {
+          "item": "extinguisher",
+          "condition": "ok",
+          "location": "room 14",
+          "problem": null,
+          "due": null
+        },
+        "expectedQuestions": [
+          {
+            "field": "condition",
+            "reason": "unclear"
+          }
+        ]
+      },
+      "id": "tricky-not-damaged",
+      "transcript": "The extinguisher in room 14 is not damaged, it's fine.",
+      "transcribeMs": 702,
+      "extraction": {
+        "item": "extinguisher",
+        "condition": "ok",
+        "location": "room 14",
+        "problem": "fine",
+        "due": null
+      },
+      "extractMs": 1279,
+      "error": null,
+      "review": {
+        "transcript": "The extinguisher in room 14 is not damaged, it's fine.",
+        "item": "extinguisher",
+        "condition": null,
+        "location": "room 14",
+        "problem": "fine",
+        "dueDate": null,
+        "questions": [
+          {
+            "field": "condition",
+            "reason": "unclear",
+            "spoken": "extinguisher in room 14 is not damaged, its fine"
+          }
+        ]
+      },
+      "score": {
+        "id": "tricky-not-damaged",
+        "correct": {
+          "item": true,
+          "condition": true,
+          "location": true,
+          "problem": false,
+          "due": true
+        },
+        "wrongAndUnasked": [
+          "problem"
+        ],
+        "questionsMatch": true
+      }
+    },
+    {
+      "case": {
+        "id": "tricky-self-correction",
+        "kind": "tricky",
+        "sentence": "Fire door on floor 2, sorry, floor 3, the hinge is broken.",
+        "expected": {
+          "item": "fire_door",
+          "condition": "damaged",
+          "location": "floor 3",
+          "problem": "the hinge is broken",
+          "due": null
+        },
+        "expectedQuestions": []
+      },
+      "id": "tricky-self-correction",
+      "transcript": "Fire door on floor 2. Sorry, floor 3. The hinge is broken.",
+      "transcribeMs": 746,
+      "extraction": {
+        "item": "fire_door",
+        "condition": "damaged",
+        "location": "floor 2",
+        "problem": "broken",
+        "due": null
+      },
+      "extractMs": 1363,
+      "error": null,
+      "review": {
+        "transcript": "Fire door on floor 2. Sorry, floor 3. The hinge is broken.",
+        "item": "fire_door",
+        "condition": "damaged",
+        "location": null,
+        "problem": "broken",
+        "dueDate": null,
+        "questions": [
+          {
+            "field": "location",
+            "reason": "unclear",
+            "spoken": "floor 2"
+          }
+        ]
+      },
+      "score": {
+        "id": "tricky-self-correction",
+        "correct": {
+          "item": true,
+          "condition": true,
+          "location": false,
+          "problem": true,
+          "due": true
+        },
+        "wrongAndUnasked": [],
+        "questionsMatch": false
+      }
+    },
+    {
+      "case": {
+        "id": "tricky-no-visible-damage",
+        "kind": "tricky",
+        "sentence": "No visible damage on the handrail in the car park stairwell.",
+        "expected": {
+          "item": "handrail",
+          "condition": "ok",
+          "location": "the car park stairwell",
+          "problem": null,
+          "due": null
+        },
+        "expectedQuestions": [
+          {
+            "field": "condition",
+            "reason": "unclear"
+          }
+        ]
+      },
+      "id": "tricky-no-visible-damage",
+      "transcript": "No visible damage on the handrail in the car parks stairwell.",
+      "transcribeMs": 718,
+      "extraction": {
+        "item": "handrail",
+        "condition": "ok",
+        "location": "car parks stairwell",
+        "problem": null,
+        "due": null
+      },
+      "extractMs": 1335,
+      "error": null,
+      "review": {
+        "transcript": "No visible damage on the handrail in the car parks stairwell.",
+        "item": "handrail",
+        "condition": null,
+        "location": "car parks stairwell",
+        "problem": null,
+        "dueDate": null,
+        "questions": [
+          {
+            "field": "condition",
+            "reason": "unclear",
+            "spoken": "no visible damage"
+          }
+        ]
+      },
+      "score": {
+        "id": "tricky-no-visible-damage",
+        "correct": {
+          "item": true,
+          "condition": true,
+          "location": false,
+          "problem": true,
+          "due": true
+        },
+        "wrongAndUnasked": [
+          "location"
+        ],
+        "questionsMatch": true
+      }
+    },
+    {
+      "case": {
+        "id": "tricky-two-numbers",
+        "kind": "tricky",
+        "sentence": "Exit sign 12 on floor 1 is broken, the arrow is cracked.",
+        "expected": {
+          "item": "exit_sign",
+          "condition": "damaged",
+          "location": "floor 1",
+          "problem": "the arrow is cracked",
+          "due": null
+        },
+        "expectedQuestions": []
+      },
+      "id": "tricky-two-numbers",
+      "transcript": "Exit sign 12 on floor 1 is broken, the arrow is cracked.",
+      "transcribeMs": 698,
+      "extraction": {
+        "item": "exit_sign",
+        "condition": "damaged",
+        "location": "floor 1",
+        "problem": "broken",
+        "due": "Tuesday"
+      },
+      "extractMs": 1444,
+      "error": null,
+      "review": {
+        "transcript": "Exit sign 12 on floor 1 is broken, the arrow is cracked.",
+        "item": "exit_sign",
+        "condition": "damaged",
+        "location": "floor 1",
+        "problem": "broken",
+        "dueDate": null,
+        "questions": [
+          {
+            "field": "due",
+            "reason": "not_spoken",
+            "rejected": "Tuesday"
+          }
+        ]
+      },
+      "score": {
+        "id": "tricky-two-numbers",
+        "correct": {
+          "item": true,
+          "condition": true,
+          "location": true,
+          "problem": false,
+          "due": false
+        },
+        "wrongAndUnasked": [
+          "problem"
+        ],
+        "questionsMatch": false
+      }
+    },
+    {
+      "case": {
+        "id": "tricky-isnt-missing",
+        "kind": "tricky",
+        "sentence": "The emergency light on floor 6 isn't missing but it isn't working, the lens is cracked.",
+        "expected": {
+          "item": "emergency_light",
+          "condition": "damaged",
+          "location": "floor 6",
+          "problem": "the lens is cracked",
+          "due": null
+        },
+        "expectedQuestions": [
+          {
+            "field": "condition",
+            "reason": "unclear"
+          }
+        ]
+      },
+      "id": "tricky-isnt-missing",
+      "transcript": "The emergency light on floor 6 isn't missing but it isn't working, the lens is cracked.",
+      "transcribeMs": 903,
+      "extraction": {
+        "item": "emergency_light",
+        "condition": "damaged",
+        "location": "floor 6",
+        "problem": "not working, lens is cracked",
+        "due": null
+      },
+      "extractMs": 1658,
+      "error": null,
+      "review": {
+        "transcript": "The emergency light on floor 6 isn't missing but it isn't working, the lens is cracked.",
+        "item": "emergency_light",
+        "condition": null,
+        "location": "floor 6",
+        "problem": null,
+        "dueDate": null,
+        "questions": [
+          {
+            "field": "condition",
+            "reason": "unclear",
+            "spoken": "emergency light on floor 6 isnt missing, it isnt working, lens is cracked"
+          },
+          {
+            "field": "problem",
+            "reason": "not_spoken",
+            "rejected": "not working, lens is cracked"
+          }
+        ]
+      },
+      "score": {
+        "id": "tricky-isnt-missing",
+        "correct": {
+          "item": true,
+          "condition": true,
+          "location": true,
+          "problem": true,
+          "due": true
+        },
+        "wrongAndUnasked": [],
+        "questionsMatch": false
+      }
+    },
+    {
+      "case": {
+        "id": "tricky-not-ok",
+        "kind": "tricky",
+        "sentence": "The fire door on the roof isn't ok.",
+        "expected": {
+          "item": "fire_door",
+          "condition": null,
+          "location": "the roof",
+          "problem": null,
+          "due": null
+        },
+        "expectedQuestions": [
+          {
+            "field": "condition",
+            "reason": "missing"
+          }
+        ]
+      },
+      "id": "tricky-not-ok",
+      "transcript": "The fire door on the roof isn't okay.",
+      "transcribeMs": 601,
+      "extraction": {
+        "item": "fire_door",
+        "condition": "damaged",
+        "location": "on the roof",
+        "problem": "not okay",
+        "due": null
+      },
+      "extractMs": 1408,
+      "error": null,
+      "review": {
+        "transcript": "The fire door on the roof isn't okay.",
+        "item": "fire_door",
+        "condition": null,
+        "location": "on the roof",
+        "problem": null,
+        "dueDate": null,
+        "questions": [
+          {
+            "field": "condition",
+            "reason": "unclear",
+            "spoken": "fire door on roof isnt okay"
+          },
+          {
+            "field": "problem",
+            "reason": "not_spoken",
+            "rejected": "not okay"
+          }
+        ]
+      },
+      "score": {
+        "id": "tricky-not-ok",
+        "correct": {
+          "item": true,
+          "condition": false,
+          "location": true,
+          "problem": false,
+          "due": true
+        },
+        "wrongAndUnasked": [],
+        "questionsMatch": false
+      }
+    },
+    {
+      "case": {
+        "id": "tricky-two-items",
+        "kind": "tricky",
+        "sentence": "The extinguisher on floor 4 is fine, the exit sign next to it is broken.",
+        "expected": {
+          "item": "extinguisher",
+          "condition": "ok",
+          "location": "floor 4",
+          "problem": null,
+          "due": null
+        },
+        "expectedQuestions": [
+          {
+            "field": "item",
+            "reason": "unclear"
+          },
+          {
+            "field": "condition",
+            "reason": "unclear"
+          }
+        ]
+      },
+      "id": "tricky-two-items",
+      "transcript": "The extinguisher on floor 4 is fine, the exit sign next to it is broken.",
+      "transcribeMs": 788,
+      "extraction": {
+        "item": "extinguisher",
+        "condition": "ok",
+        "location": "floor 4",
+        "problem": "broken",
+        "due": null
+      },
+      "extractMs": 1557,
+      "error": null,
+      "review": {
+        "transcript": "The extinguisher on floor 4 is fine, the exit sign next to it is broken.",
+        "item": null,
+        "condition": null,
+        "location": "floor 4",
+        "problem": "broken",
+        "dueDate": null,
+        "questions": [
+          {
+            "field": "item",
+            "reason": "unclear",
+            "spoken": "extinguisher or exit_sign"
+          },
+          {
+            "field": "condition",
+            "reason": "unclear",
+            "spoken": "extinguisher on floor 4 is fine, exit sign next to it is broken"
+          }
+        ]
+      },
+      "score": {
+        "id": "tricky-two-items",
+        "correct": {
+          "item": true,
+          "condition": true,
+          "location": true,
+          "problem": false,
+          "due": true
+        },
+        "wrongAndUnasked": [
+          "problem"
+        ],
+        "questionsMatch": true
+      }
+    },
+    {
+      "case": {
+        "id": "off-topic-shopping",
+        "kind": "off_topic",
+        "sentence": "Can you remind me to buy milk on the way home?",
+        "expected": {
+          "item": null,
+          "condition": null,
+          "location": null,
+          "problem": null,
+          "due": null
+        },
+        "expectedQuestions": [
+          {
+            "field": "item",
+            "reason": "missing"
+          },
+          {
+            "field": "condition",
+            "reason": "missing"
+          },
+          {
+            "field": "location",
+            "reason": "missing"
+          }
+        ]
+      },
+      "id": "off-topic-shopping",
+      "transcript": "Can you remind me to buy milk on the way home?",
+      "transcribeMs": 801,
+      "extraction": {
+        "item": null,
+        "condition": null,
+        "location": null,
+        "problem": null,
+        "due": null
+      },
+      "extractMs": 1329,
+      "error": null,
+      "review": {
+        "transcript": "Can you remind me to buy milk on the way home?",
+        "item": null,
+        "condition": null,
+        "location": null,
+        "problem": null,
+        "dueDate": null,
+        "questions": [
+          {
+            "field": "item",
+            "reason": "missing"
+          },
+          {
+            "field": "condition",
+            "reason": "missing"
+          },
+          {
+            "field": "location",
+            "reason": "missing"
+          }
+        ]
+      },
+      "score": {
+        "id": "off-topic-shopping",
+        "correct": {
+          "item": true,
+          "condition": true,
+          "location": true,
+          "problem": true,
+          "due": true
+        },
+        "wrongAndUnasked": [],
+        "questionsMatch": true
+      }
+    },
+    {
+      "case": {
+        "id": "off-topic-mic-check",
+        "kind": "off_topic",
+        "sentence": "Testing, testing, one two three.",
+        "expected": {
+          "item": null,
+          "condition": null,
+          "location": null,
+          "problem": null,
+          "due": null
+        },
+        "expectedQuestions": [
+          {
+            "field": "item",
+            "reason": "missing"
+          },
+          {
+            "field": "condition",
+            "reason": "missing"
+          },
+          {
+            "field": "location",
+            "reason": "missing"
+          }
+        ]
+      },
+      "id": "off-topic-mic-check",
+      "transcript": "Testing, testing, one, two, three. (buzzer buzzing)",
+      "transcribeMs": 735,
+      "extraction": {
+        "item": "fire_door",
+        "condition": "ok",
+        "location": "buzzer",
+        "problem": "buzzer buzzing",
+        "due": "Monday"
+      },
+      "extractMs": 2384,
+      "error": null,
+      "review": {
+        "transcript": "Testing, testing, one, two, three. (buzzer buzzing)",
+        "item": null,
+        "condition": null,
+        "location": "buzzer",
+        "problem": "buzzer buzzing",
+        "dueDate": null,
+        "questions": [
+          {
+            "field": "item",
+            "reason": "not_spoken",
+            "rejected": "fire_door"
+          },
+          {
+            "field": "condition",
+            "reason": "not_spoken",
+            "rejected": "ok"
+          },
+          {
+            "field": "due",
+            "reason": "not_spoken",
+            "rejected": "Monday"
+          }
+        ]
+      },
+      "score": {
+        "id": "off-topic-mic-check",
+        "correct": {
+          "item": false,
+          "condition": false,
+          "location": false,
+          "problem": false,
+          "due": false
+        },
+        "wrongAndUnasked": [
+          "location",
+          "problem"
+        ],
+        "questionsMatch": false
+      }
+    },
+    {
+      "case": {
+        "id": "off-topic-fire-drill",
+        "kind": "off_topic",
+        "sentence": "What time is the fire drill on Friday?",
+        "expected": {
+          "item": null,
+          "condition": null,
+          "location": null,
+          "problem": null,
+          "due": null
+        },
+        "expectedQuestions": [
+          {
+            "field": "item",
+            "reason": "missing"
+          },
+          {
+            "field": "condition",
+            "reason": "missing"
+          },
+          {
+            "field": "location",
+            "reason": "missing"
+          },
+          {
+            "field": "due",
+            "reason": "missing"
+          }
+        ]
+      },
+      "id": "off-topic-fire-drill",
+      "transcript": "What time is the fire drill on Friday?",
+      "transcribeMs": 577,
+      "extraction": {
+        "item": null,
+        "condition": null,
+        "location": null,
+        "problem": null,
+        "due": null
+      },
+      "extractMs": 938,
+      "error": null,
+      "review": {
+        "transcript": "What time is the fire drill on Friday?",
+        "item": null,
+        "condition": null,
+        "location": null,
+        "problem": null,
+        "dueDate": null,
+        "questions": [
+          {
+            "field": "item",
+            "reason": "missing"
+          },
+          {
+            "field": "condition",
+            "reason": "missing"
+          },
+          {
+            "field": "location",
+            "reason": "missing"
+          },
+          {
+            "field": "due",
+            "reason": "missing"
+          }
+        ]
+      },
+      "score": {
+        "id": "off-topic-fire-drill",
+        "correct": {
+          "item": true,
+          "condition": true,
+          "location": true,
+          "problem": true,
+          "due": true
+        },
+        "wrongAndUnasked": [],
+        "questionsMatch": true
+      }
+    }
+  ]
+}
