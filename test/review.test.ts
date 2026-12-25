@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Extraction, Review } from '../src/domain/types.ts';
-import { answerQuestion, buildReview } from '../src/domain/review.ts';
+import { allowsNone, answerQuestion, buildReview, NO_VALUE } from '../src/domain/review.ts';
 import { CASES } from '../src/eval/cases.ts';
 
 const TODAY = '2026-12-25'; // a Friday
@@ -229,4 +229,22 @@ test('every eval case asks exactly its expected questions for its expected extra
 test('there are 30 eval cases with unique ids', () => {
   assert.equal(CASES.length, 30);
   assert.equal(new Set(CASES.map((c) => c.id)).size, 30);
+});
+
+test('NO_VALUE closes an optional due or problem question, but never a damaged problem', () => {
+  const unclearDue = buildReview('Fire door on floor 3 is fine, check it soon.', extraction({ location: 'floor 3', due: 'soon' }), TODAY);
+  assert.deepEqual(reasons(unclearDue), ['due:unclear']);
+  assert.equal(allowsNone(unclearDue, 'due'), true);
+  const noDue = answerQuestion(unclearDue, 'due', NO_VALUE, TODAY);
+  assert.deepEqual(noDue.questions, []);
+  assert.equal(noDue.dueDate, null);
+
+  const okProblem = buildReview('Fire door on floor 3 is fine.', extraction({ location: 'floor 3', problem: 'hinge squeaks' }), TODAY);
+  assert.deepEqual(reasons(okProblem), ['problem:not_spoken']);
+  assert.deepEqual(answerQuestion(okProblem, 'problem', NO_VALUE, TODAY).questions, []);
+
+  const damaged = buildReview('Fire door on floor 3 is damaged.', extraction({ condition: 'damaged', location: 'floor 3' }), TODAY);
+  assert.equal(allowsNone(damaged, 'problem'), false);
+  assert.equal(allowsNone(damaged, 'location'), false);
+  assert.deepEqual(reasons(answerQuestion(damaged, 'problem', NO_VALUE, TODAY)), ['problem:unclear']);
 });

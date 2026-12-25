@@ -212,6 +212,14 @@ export function buildReview(transcript: string, extraction: Extraction, today: s
   });
 }
 
+/** The answer that says an optional field has no value: no due date, or no problem to describe. */
+export const NO_VALUE = 'none';
+
+/** Whether the inspector may answer NO_VALUE. A damaged item always needs its problem described. */
+export function allowsNone(review: Review, field: FieldName): boolean {
+  return field === 'due' || (field === 'problem' && review.condition !== 'damaged');
+}
+
 /**
  * The inspector's own answer. It does not have to appear in the transcript,
  * but it must still be a listed item or condition, non-empty text, or a date
@@ -223,6 +231,11 @@ export function answerQuestion(review: Review, field: FieldName, value: string, 
   const unclear = (): Review =>
     finish({ ...review, questions: [...kept, { field, reason: 'unclear', spoken: value }] });
 
+  if (text.toLowerCase() === NO_VALUE) {
+    return allowsNone(review, field)
+      ? finish({ ...review, [field === 'due' ? 'dueDate' : field]: null, questions: kept })
+      : unclear();
+  }
   switch (field) {
     case 'item':
       return (ITEMS as readonly string[]).includes(text)
