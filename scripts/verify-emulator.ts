@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 
 import { resolveDueDate } from '../src/domain/dueDate.ts';
 import type { Review, SavedRecord } from '../src/domain/types.ts';
-import { adb, APP, DEVICE, ensureModels, install, kill, node, open, pid, root, screenshot, seen, tap, waitFor } from './device.ts';
+import { adb, APP, DEVICE, ensureModels, install, kill, node, open, pid, root, screenshot, scrollTo, seen, tap, waitFor } from './device.ts';
 
 const APK = process.env.APK ?? 'android/app/build/outputs/apk/release/app-release.apk';
 const DB = `/data/data/${APP}/files/SQLite/voice-inspector.db`;
@@ -81,8 +81,8 @@ async function main() {
 
   say('\nUNCLEAR  "Something is wrong with the extinguisher"');
   await review('vague');
-  await seen('review-question-location');
   screenshot('docs/screenshots/questions.png');
+  await scrollTo('review-question-location');
   await tap('review-confirm');
   assert.equal(records().length, 1);
   pass('the app asks for the place, and Confirm does nothing while a question is open');
@@ -92,7 +92,8 @@ async function main() {
   await kill();
   assert.equal(pid(), '');
   open();
-  await seen('review-question-location');
+  await seen('review-screen');
+  await scrollTo('review-question-location');
   assert.equal(draft(), waiting);
   assert.equal(records().length, 1);
   pass('the reopened app shows the same question, and nothing was saved');

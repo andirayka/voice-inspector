@@ -24,8 +24,8 @@ export function why(question: Question) {
   const field = FIELD_LABELS[question.field].toLowerCase();
   switch (question.reason) {
     case 'missing':
-      if (question.field === 'due') return 'You named a day or a time, but the phone filled in no due date.';
-      return `You did not say the ${field}.`;
+      // Not "you did not say it": the model may have missed it.
+      return `The phone did not catch the ${field}.`;
     case 'not_spoken':
       return `The phone suggested "${question.rejected}", but you did not say that.`;
     case 'unclear':

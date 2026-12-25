@@ -59,13 +59,17 @@ export async function waitFor<T>(what: string, probe: () => T | undefined | fals
 export const node = (id: string) => nodes().find((n) => n.id === id);
 export const seen = (id: string, ms?: number) => waitFor(id, () => node(id), ms);
 
-/** Scrolls down until the control is on screen, then taps its middle. */
-export async function tap(id: string, times = 1) {
-  const found = await waitFor(`${id} to tap`, () => {
+/** Scrolls down until the control is on screen. */
+export const scrollTo = (id: string) =>
+  waitFor(`${id} after scrolling`, () => {
     const target = node(id);
     if (!target) adb('shell', 'input', 'swipe', '360', '1100', '360', '600', '200');
     return target;
   });
+
+/** Scrolls to the control, then taps its middle. */
+export async function tap(id: string, times = 1) {
+  const found = await scrollTo(id);
   const [x1, y1, x2, y2] = found.bounds.match(/\d+/g)!.map(Number);
   const point = [String((x1! + x2!) / 2), String((y1! + y2!) / 2)];
   // One adb call, so that a double tap is as fast as the device allows.
