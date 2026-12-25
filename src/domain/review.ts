@@ -68,11 +68,15 @@ function isNegated(words: string[], at: number): boolean {
   return false;
 }
 
-function checkItem(words: string[], item: Item | null): Question | null {
-  if (item === null) return null; // finish() asks for it
-  const spoken = (Object.keys(ITEM_WORDS) as Exclude<Item, 'other'>[]).filter((candidate) =>
+function itemsIn(words: string[]): Exclude<Item, 'other'>[] {
+  return (Object.keys(ITEM_WORDS) as Exclude<Item, 'other'>[]).filter((candidate) =>
     ITEM_WORDS[candidate].some((phrase) => positions(words, matchWords(phrase)).length > 0),
   );
+}
+
+function checkItem(words: string[], item: Item | null): Question | null {
+  if (item === null) return null; // finish() asks for it
+  const spoken = itemsIn(words);
   if (item === 'other') {
     // "other" contradicts a listed item that was spoken.
     return spoken.length === 0 ? null : { field: 'item', reason: 'unclear', spoken: spoken.join(' or ') };
@@ -82,8 +86,8 @@ function checkItem(words: string[], item: Item | null): Question | null {
   return null;
 }
 
-function checkCondition(words: string[], condition: Condition | null): Question | null {
-  if (condition === null) return null; // finish() asks for it
+/** What the condition words in the sentence mean, and the words themselves. */
+function conditionsIn(words: string[]) {
   const supported = new Set<Condition>();
   const heard: string[] = [];
   let somethingWrong = false; // "not ok": a problem without a category
@@ -104,12 +108,32 @@ function checkCondition(words: string[], condition: Condition | null): Question 
       heard.push(`no ${phrase}`);
     }
   }
-  const spoken = [...new Set(heard)].join(', ');
+  return { supported, somethingWrong, spoken: [...new Set(heard)].join(', ') };
+}
+
+function checkCondition(words: string[], condition: Condition | null): Question | null {
+  if (condition === null) return null; // finish() asks for it
+  const { supported, somethingWrong, spoken } = conditionsIn(words);
   if (supported.has(condition)) {
     return supported.size > 1 ? { field: 'condition', reason: 'unclear', spoken } : null;
   }
   if (somethingWrong && condition !== 'ok') return { field: 'condition', reason: 'unclear', spoken };
   return { field: 'condition', reason: 'not_spoken', rejected: condition };
+}
+
+/**
+ * A small model often leaves out an item or condition that was plainly said. When the sentence
+ * names exactly one, code fills it in. "Door" alone could be any door, so it is not enough here.
+ */
+function namedItem(words: string[]): Item | null {
+  const spoken = itemsIn(words);
+  const isPlainDoor = spoken[0] === 'fire_door' && positions(words, ['fire']).length === 0;
+  return spoken.length === 1 && !isPlainDoor ? spoken[0]! : null;
+}
+
+function namedCondition(words: string[]): Condition | null {
+  const { supported, somethingWrong } = conditionsIn(words);
+  return supported.size === 1 && !somethingWrong ? [...supported][0]! : null;
 }
 
 /** Free text must have been spoken, and not taken back by a later correction. */
@@ -161,14 +185,16 @@ function finish(review: Review): Review {
 
 export function buildReview(transcript: string, extraction: Extraction, today: string): Review {
   const words = matchWords(transcript);
+  const item = extraction.item ?? namedItem(words);
+  const condition = extraction.condition ?? namedCondition(words);
   const location = trimmed(extraction.location);
   const problem = trimmed(extraction.problem);
   const due = trimmed(extraction.due);
   const dueDate = due === null ? null : resolveDueDate(due, today);
 
   const questions = [
-    checkItem(words, extraction.item),
-    checkCondition(words, extraction.condition),
+    checkItem(words, item),
+    checkCondition(words, condition),
     location === null ? null : checkSpoken(words, 'location', location),
     problem === null ? null : checkSpoken(words, 'problem', problem),
     due === null ? null : checkSpoken(words, 'due', due) ??
@@ -177,8 +203,8 @@ export function buildReview(transcript: string, extraction: Extraction, today: s
 
   return finish({
     transcript,
-    item: extraction.item,
-    condition: extraction.condition,
+    item,
+    condition,
     location,
     problem,
     dueDate,

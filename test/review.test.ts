@@ -203,6 +203,22 @@ test('a place said only before a correction is asked, even when the new place sh
   assert.deepEqual(kept.questions, []);
 });
 
+test('an item or condition the model left out is filled in only when the sentence names exactly one', () => {
+  const empty = { item: null, condition: null, location: 'east corridor' } as const;
+  const plain = buildReview('Extinguisher in the East Corridor is okay.', extraction(empty), TODAY);
+  assert.deepEqual([plain.item, plain.condition, plain.questions], ['extinguisher', 'ok', []]);
+
+  const two = buildReview('East corridor: the exit sign is fine but the emergency light is broken.', extraction(empty), TODAY);
+  assert.deepEqual([two.item, two.condition], [null, null]);
+  assert.deepEqual(reasons(two), ['item:missing', 'condition:missing']);
+
+  const anyDoor = buildReview('The door in the east corridor is okay.', extraction(empty), TODAY);
+  assert.deepEqual(reasons(anyDoor), ['item:missing']);
+
+  const notOk = buildReview('Extinguisher in the east corridor is not okay.', extraction(empty), TODAY);
+  assert.deepEqual(reasons(notOk), ['condition:missing']);
+});
+
 test('every eval case asks exactly its expected questions for its expected extraction', () => {
   for (const c of CASES) {
     const review = buildReview(c.sentence, c.expected, TODAY);
