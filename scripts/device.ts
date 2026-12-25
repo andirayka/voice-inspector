@@ -69,7 +69,10 @@ export const scrollTo = (id: string) =>
 
 /** Scrolls to the control, then taps its middle. */
 export async function tap(id: string, times = 1) {
-  const found = await scrollTo(id);
+  tapNode(await scrollTo(id), times);
+}
+
+export function tapNode(found: { bounds: string }, times = 1) {
   const [x1, y1, x2, y2] = found.bounds.match(/\d+/g)!.map(Number);
   const point = [String((x1! + x2!) / 2), String((y1! + y2!) / 2)];
   // One adb call, so that a double tap is as fast as the device allows.

@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 
 import { resolveDueDate } from '../src/domain/dueDate.ts';
 import type { Review, SavedRecord } from '../src/domain/types.ts';
-import { adb, APP, DEVICE, ensureModels, install, kill, node, open, pid, root, screenshot, scrollTo, seen, tap, waitFor } from './device.ts';
+import { adb, APP, DEVICE, ensureModels, install, kill, node, open, pid, root, screenshot, scrollTo, seen, tap, tapNode, waitFor } from './device.ts';
 
 const APK = process.env.APK ?? 'android/app/build/outputs/apk/release/app-release.apk';
 const DB = `/data/data/${APP}/files/SQLite/voice-inspector.db`;
@@ -135,8 +135,8 @@ async function main() {
 
   say('\nCANCEL  While the model works');
   await tap('home-sample-soon');
-  await seen('transcribing-screen');
-  await tap('transcribing-cancel');
+  // Whichever step is on screen: both are over in seconds, so there is no time to look twice.
+  tapNode(await waitFor('a Cancel button', () => node('transcribing-cancel') ?? node('extracting-cancel')));
   await seen('home-screen');
   assert.equal(draft(), '');
   pass('Cancel went home and left no draft');
