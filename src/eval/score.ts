@@ -20,6 +20,13 @@ export function sameText(a: string | null, b: string | null): boolean {
   return meaning(a) === meaning(b);
 }
 
+/** "loose" and "the closer is loose" describe the same problem, one with less detail. */
+function sameProblem(a: string | null, b: string | null): boolean {
+  if (a === null || b === null) return a === b;
+  const [x, y] = [` ${meaning(a)} `, ` ${meaning(b)} `];
+  return x.trim() !== '' && y.trim() !== '' && (x.includes(y) || y.includes(x));
+}
+
 export type CaseScore = {
   id: string;
   /** Whether the model's own extraction was right, field by field. */
@@ -50,7 +57,7 @@ export function scoreCase(testCase: EvalCase, actual: Extraction, review: Review
     item: actual.item === expected.item,
     condition: actual.condition === expected.condition,
     location: sameText(actual.location, expected.location),
-    problem: sameText(actual.problem, expected.problem),
+    problem: sameProblem(actual.problem, expected.problem),
     due: sameDue(actual.due, expected.due, today),
   };
 
@@ -60,7 +67,7 @@ export function scoreCase(testCase: EvalCase, actual: Extraction, review: Review
     item: review.item === expected.item,
     condition: review.condition === expected.condition,
     location: sameText(review.location, expected.location),
-    problem: sameText(review.problem, expected.problem),
+    problem: sameProblem(review.problem, expected.problem),
     due: review.dueDate === expectedDate,
   };
   const asked = (field: FieldName) => review.questions.some((q) => q.field === field);

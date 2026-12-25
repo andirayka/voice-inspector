@@ -29,7 +29,7 @@ const CONDITION_WORDS: { condition: Condition; whenNegated: Condition | 'unclear
     condition: 'damaged',
     whenNegated: 'ok',
     words: ['damaged', 'damage', 'broken', 'cracked', 'loose', 'bent', 'leaking', 'stuck', 'faulty',
-      'flickering', 'expired', 'torn', 'problem', 'problems', 'issue', 'issues'],
+      'flickering', 'expired', 'torn', 'blocked', 'wrong', 'problem', 'problems', 'issue', 'issues'],
   },
   { condition: 'missing', whenNegated: null, words: ['missing', 'gone', 'removed'] },
   { condition: 'ok', whenNegated: 'unclear', words: ['ok', 'okay', 'fine', 'good', 'intact'] },
@@ -98,7 +98,13 @@ function checkCondition(words: string[], condition: Condition | null): Question 
       }
     }
   }
-  const spoken = heard.join(', ');
+  for (const phrase of Object.values(ITEM_WORDS).flat()) {
+    if (positions(words, ['no', ...matchWords(phrase)]).length > 0) {
+      supported.add('missing');
+      heard.push(`no ${phrase}`);
+    }
+  }
+  const spoken = [...new Set(heard)].join(', ');
   if (supported.has(condition)) {
     return supported.size > 1 ? { field: 'condition', reason: 'unclear', spoken } : null;
   }
@@ -114,8 +120,10 @@ function checkSpoken(words: string[], field: FieldName, value: string): Question
 
   const lastCorrection = Math.max(-1, ...CORRECTIONS.flatMap((c) => positions(words, matchWords(c))));
   const last = found[found.length - 1];
-  const correctedLater = positions(words, phrase.slice(0, 1)).some((at) => at > lastCorrection && at > last);
-  if (last < lastCorrection && correctedLater) return { field, reason: 'unclear', spoken: value };
+  // A place is the usual thing to correct, and "floor 2, sorry, the basement" shares no word with its
+  // correction, so any place said only before one is asked. Other text needs a sign that it was replaced.
+  const replaced = field === 'location' || words.indexOf(phrase[0], lastCorrection) !== -1;
+  if (last < lastCorrection && replaced) return { field, reason: 'unclear', spoken: value };
   return null;
 }
 
@@ -137,12 +145,12 @@ function finish(review: Review): Review {
     problem: asked('problem') ? null : review.problem,
     dueDate: asked('due') ? null : review.dueDate,
   };
-  const problemRequired = result.condition === 'damaged' || result.condition === 'missing';
-  const required: [FieldName, unknown][] = [
+    const required: [FieldName, unknown][] = [
     ['item', result.item],
     ['condition', result.condition],
     ['location', result.location],
-    ['problem', problemRequired ? result.problem : 'not required'],
+    // "missing" already says what is wrong.
+    ['problem', result.condition === 'damaged' ? result.problem : 'not required'],
   ];
   for (const [field, value] of required) {
     if (value === null && !asked(field)) questions.push({ field, reason: 'missing' });

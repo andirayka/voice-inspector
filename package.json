@@ -30,6 +30,7 @@
     "test": "node --test \"test/**/*.test.ts\"",
     "check": "npm run typecheck && npm test",
     "verify:emulator": "node scripts/verify-emulator.ts",
+    "measure:accuracy": "node scripts/measure-accuracy.ts",
     "build:apk": "expo prebuild --platform android && cd android && ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a"
   },
   "private": true,

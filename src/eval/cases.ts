@@ -114,11 +114,11 @@ export const CASES: EvalCase[] = [
     expectedQuestions: [{ field: 'location', reason: 'missing' }],
   },
   {
-    id: 'missing-problem',
-    kind: 'missing_info',
+    id: 'complete-no-problem-needed',
+    kind: 'complete',
     sentence: 'In the east wing, the exit sign is missing.',
     expected: { ...nothing, item: 'exit_sign', condition: 'missing', location: 'the east wing' },
-    expectedQuestions: [{ field: 'problem', reason: 'missing' }],
+    expectedQuestions: [],
   },
   {
     id: 'missing-item-and-problem',

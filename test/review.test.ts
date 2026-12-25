@@ -123,11 +123,11 @@ test('two conditions or two items in one sentence lead to questions, not a guess
   assert.equal(review.item, null);
 });
 
-test('a problem is required only when the condition is not ok', () => {
+test('a problem is required only for damage, because missing already says what is wrong', () => {
   const damaged = buildReview('Fire door on floor 3 is damaged.', extraction({ condition: 'damaged', location: 'floor 3' }), TODAY);
   assert.deepEqual(reasons(damaged), ['problem:missing']);
   const missing = buildReview('Fire door on floor 3 is missing.', extraction({ condition: 'missing', location: 'floor 3' }), TODAY);
-  assert.deepEqual(reasons(missing), ['problem:missing']);
+  assert.deepEqual(missing.questions, []);
   const ok = buildReview('Fire door on floor 3 is fine.', extraction({ location: 'floor 3' }), TODAY);
   assert.deepEqual(ok.questions, []);
 });
@@ -168,9 +168,9 @@ test('answering the condition adds or removes the problem question', () => {
   const review = buildReview('Fire door on floor 3 is damaged.', extraction({ condition: 'damaged', location: 'floor 3' }), TODAY);
   const ok = answerQuestion(review, 'condition', 'ok', TODAY);
   assert.deepEqual(ok.questions, []);
-  const missing = answerQuestion(ok, 'condition', 'missing', TODAY);
-  assert.deepEqual(reasons(missing), ['problem:missing']);
-  assert.deepEqual(answerQuestion(missing, 'problem', 'taken off its hinges', TODAY).questions, []);
+  const damaged = answerQuestion(ok, 'condition', 'damaged', TODAY);
+  assert.deepEqual(reasons(damaged), ['problem:missing']);
+  assert.deepEqual(answerQuestion(damaged, 'problem', 'off its hinges', TODAY).questions, []);
 });
 
 test('a due date answer must be a real date that is not in the past', () => {
@@ -182,6 +182,25 @@ test('a due date answer must be a real date that is not in the past', () => {
     assert.equal(answered.dueDate, null, bad);
     assert.deepEqual(reasons(answered), ['due:unclear'], bad);
   }
+});
+
+test('"there is no exit sign" supports missing, and only missing', () => {
+  const sentence = 'There is no exit sign above the garage door on level 2.';
+  const base = { item: 'exit_sign', location: 'above the garage door on level 2' } as const;
+  assert.deepEqual(buildReview(sentence, extraction({ ...base, item: 'other', condition: 'damaged' }), TODAY).condition, null);
+  const missing = buildReview(sentence, extraction({ ...base, condition: 'missing' }), TODAY);
+  assert.equal(missing.condition, 'missing');
+});
+
+test('a place said only before a correction is asked, even when the new place shares no word with it', () => {
+  const review = buildReview('Fire door on floor 2, sorry, the basement, is fine.', extraction({ location: 'floor 2' }), TODAY);
+  assert.deepEqual(review.questions, [{ field: 'location', reason: 'unclear', spoken: 'floor 2' }]);
+  const kept = buildReview(
+    'The closer is loose on floor 2, sorry, floor 3, fire door damaged.',
+    extraction({ condition: 'damaged', location: 'floor 3', problem: 'closer is loose' }),
+    TODAY,
+  );
+  assert.deepEqual(kept.questions, []);
 });
 
 test('every eval case asks exactly its expected questions for its expected extraction', () => {

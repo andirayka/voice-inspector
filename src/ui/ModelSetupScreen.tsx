@@ -1,10 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import type { ModelState } from '../engine/index.ts';
+import { DOWNLOAD_SIZE, type ModelState } from '../engine/index.ts';
 import { Button, COLORS, Screen, text, Title } from './theme';
-
-// TODO: the real total of both model files, from the engine. Not measured yet.
-const DOWNLOAD_SIZE = 'SIZE NOT SET';
 
 export default function ModelSetupScreen({ state, download }: { state: ModelState; download: () => void }) {
   return (

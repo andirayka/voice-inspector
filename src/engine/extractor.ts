@@ -2,7 +2,7 @@ import { createLLMChatSession, download, llm, models, type LLMModel } from 'reac
 
 import { CONDITIONS, ITEMS, type Extraction } from '../domain/types.ts';
 
-export const languageModel: LLMModel = models.llm.LFM2_5_1_2B.XNNPACK_8DA4W;
+export const languageModel: LLMModel = models.llm.QWEN3_0_6B.XNNPACK_8DA4W;
 
 const words = { type: ['string', 'null'], maxLength: 80 } as const;
 

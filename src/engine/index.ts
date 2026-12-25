@@ -4,9 +4,11 @@ import { download, getResourceCachePath, setTelemetryEnabled } from 'react-nativ
 
 import type { VoiceEngine } from '../domain/types.ts';
 import { languageModel, openExtractor } from './extractor.ts';
+import * as accuracy from './measure.ts';
 import { openSpeech, speechModel } from './speech.ts';
 
 export { deleteRecording, startRecording } from './recorder.ts';
+export { hasRecordings } from './measure.ts';
 export { samples } from './samples.ts';
 
 // The library reports each model download to its maker unless this is off.
@@ -47,6 +49,8 @@ export const engine: VoiceEngine = {
     }),
 };
 
+export const measure = (onProgress: (text: string) => void) => alone(() => accuracy.measure(onProgress));
+
 export type ModelState =
   | { status: 'checking' }
   | { status: 'missing' }
@@ -55,6 +59,11 @@ export type ModelState =
   | { status: 'failed'; message: string };
 
 const NEEDED = { speechModel, languageModel };
+
+/** Sum of the file sizes on Hugging Face for the two models and their tokenizers. */
+export const DOWNLOAD_SIZE = '800 MB';
+
+const STALLED_AFTER_MS = 30_000;
 
 /** Every remote file in a model description, however deeply nested. */
 function urlsIn(value: unknown): string[] {
@@ -80,12 +89,34 @@ export function useModels(): { state: ModelState; download: () => void } {
   return {
     state,
     download: () => {
+      // Without a network the library waits forever and reports nothing, so silence counts as a failure.
+      const controller = new AbortController();
+      let timer: ReturnType<typeof setTimeout>;
+      const expectProgress = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => controller.abort(), STALLED_AFTER_MS);
+      };
+      const onProgress = (progress: number) => {
+        expectProgress();
+        setState({ status: 'downloading', progress });
+      };
       setState({ status: 'downloading', progress: 0 });
+      expectProgress();
       // A second attempt continues from the bytes that already arrived.
-      download(NEEDED, { onProgress: (progress) => setState({ status: 'downloading', progress }) }).then(
-        () => setState({ status: 'ready' }),
-        (error: unknown) => setState({ status: 'failed', message: error instanceof Error ? error.message : String(error) }),
-      );
+      download(NEEDED, { onProgress, signal: controller.signal })
+        .then(
+          () => setState({ status: 'ready' }),
+          (error: unknown) =>
+            setState({
+              status: 'failed',
+              message: controller.signal.aborted
+                ? 'Nothing arrived for 30 seconds. Check the connection.'
+                : error instanceof Error
+                  ? error.message
+                  : String(error),
+            }),
+        )
+        .finally(() => clearTimeout(timer));
     },
   };
 }

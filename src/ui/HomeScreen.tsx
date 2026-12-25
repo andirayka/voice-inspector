@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { SavedRecord } from '../domain/types.ts';
 import { samples } from '../engine/index.ts';
 import { CONDITION_LABELS, ITEM_LABELS } from './labels.ts';
+import AccuracyTest from './AccuracyTest';
 import { Button, COLORS, Screen, text, Title } from './theme';
 
 type Props = { records: SavedRecord[]; onRecord: () => void; onSample: (wavPath: string) => void };
@@ -45,6 +46,7 @@ export default function HomeScreen({ records, onRecord, onSample }: Props) {
           {r.dueDate !== null && <Text style={text.muted}>Due {r.dueDate}</Text>}
         </View>
       ))}
+      <AccuracyTest />
     </Screen>
   );
 }
