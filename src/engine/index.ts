@@ -1,0 +1,91 @@
+import { useEffect, useState } from 'react';
+import RNBlobUtil from 'react-native-blob-util';
+import { download, getResourceCachePath, setTelemetryEnabled } from 'react-native-executorch';
+
+import type { VoiceEngine } from '../domain/types.ts';
+import { languageModel, openExtractor } from './extractor.ts';
+import { openSpeech, speechModel } from './speech.ts';
+
+export { deleteRecording, startRecording } from './recorder.ts';
+export { samples } from './samples.ts';
+
+// The library reports each model download to its maker unless this is off.
+setTelemetryEnabled(false);
+
+let last: Promise<unknown> = Promise.resolve();
+
+/**
+ * One model in memory at a time. A cancelled run keeps its model until the native call returns,
+ * so the next run waits for it instead of loading a second model next to it.
+ */
+function alone<T>(task: () => Promise<T>): Promise<T> {
+  const run = last.then(task);
+  last = run.catch(() => {});
+  return run;
+}
+
+export const engine: VoiceEngine = {
+  transcribe: (wavPath, signal) =>
+    alone(async () => {
+      signal.throwIfAborted();
+      const speech = await openSpeech();
+      try {
+        return await speech.transcribe(wavPath, signal);
+      } finally {
+        speech.dispose();
+      }
+    }),
+  extract: (transcript, signal) =>
+    alone(async () => {
+      signal.throwIfAborted();
+      const extractor = await openExtractor();
+      try {
+        return await extractor.extract(transcript, signal);
+      } finally {
+        extractor.dispose();
+      }
+    }),
+};
+
+export type ModelState =
+  | { status: 'checking' }
+  | { status: 'missing' }
+  | { status: 'downloading'; progress: number }
+  | { status: 'ready' }
+  | { status: 'failed'; message: string };
+
+const NEEDED = { speechModel, languageModel };
+
+/** Every remote file in a model description, however deeply nested. */
+function urlsIn(value: unknown): string[] {
+  if (typeof value === 'string') return value.startsWith('https://') ? [value] : [];
+  return value && typeof value === 'object' ? Object.values(value).flatMap(urlsIn) : [];
+}
+
+async function allOnPhone(): Promise<boolean> {
+  const found = await Promise.all(urlsIn(NEEDED).map((url) => RNBlobUtil.fs.exists(getResourceCachePath(url))));
+  return found.every(Boolean);
+}
+
+export function useModels(): { state: ModelState; download: () => void } {
+  const [state, setState] = useState<ModelState>({ status: 'checking' });
+
+  useEffect(() => {
+    allOnPhone().then(
+      (ready) => setState({ status: ready ? 'ready' : 'missing' }),
+      () => setState({ status: 'missing' }),
+    );
+  }, []);
+
+  return {
+    state,
+    download: () => {
+      setState({ status: 'downloading', progress: 0 });
+      // A second attempt continues from the bytes that already arrived.
+      download(NEEDED, { onProgress: (progress) => setState({ status: 'downloading', progress }) }).then(
+        () => setState({ status: 'ready' }),
+        (error: unknown) => setState({ status: 'failed', message: error instanceof Error ? error.message : String(error) }),
+      );
+    },
+  };
+}
