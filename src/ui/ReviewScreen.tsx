@@ -1,10 +1,12 @@
 // The inspector checks what the phone heard. A field with a question is answered here;
-// nothing is saved until the inspector confirms with no questions left.
+// nothing is saved until the inspector confirms with no questions left. Tapping an accepted
+// value opens the same answer card, so a wrong value is corrected instead of discarded.
 import { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { CONDITIONS, ITEMS } from '../domain/types.ts';
-import type { FieldName, Question, Review } from '../domain/types.ts';
+import { allowsNone, NO_VALUE } from '../domain/review.ts';
+import type { FieldName, Review } from '../domain/types.ts';
 import { localDate } from './useFlow.ts';
 import { CONDITION_LABELS, FIELD_LABELS, ITEM_LABELS, why } from './labels.ts';
 import { Button, COLORS, Screen, text } from './theme';
@@ -28,6 +30,7 @@ function shown(review: Review, field: FieldName) {
 
 export default function ReviewScreen({ review, busy, onAnswer, onConfirm, onDiscard }: Props) {
   const open = review.questions.length;
+  const [editing, setEditing] = useState<FieldName | null>(null);
   return (
     <Screen testID="review-screen">
       <View testID="review-transcript" accessible accessibilityLabel={`You said: ${review.transcript}`} style={styles.quote}>
@@ -36,13 +39,33 @@ export default function ReviewScreen({ review, busy, onAnswer, onConfirm, onDisc
 
       {FIELDS.map((field) => {
         const question = review.questions.find((q) => q.field === field);
-        return question ? (
-          <QuestionCard key={field} question={question} onAnswer={(value) => onAnswer(field, value)} />
+        const value = shown(review, field) ?? '—';
+        return question || editing === field ? (
+          <QuestionCard
+            key={field}
+            field={field}
+            reason={question ? why(question) : `It says "${value}". Choose or type the right ${FIELD_LABELS[field].toLowerCase()}.`}
+            allowNone={allowsNone(review, field)}
+            onAnswer={(answer) => {
+              setEditing(null);
+              onAnswer(field, answer);
+            }}
+            onKeep={question ? undefined : () => setEditing(null)}
+          />
         ) : (
-          <View key={field} testID={`review-field-${field}`} accessible style={styles.field}>
-            <Text style={text.label}>{FIELD_LABELS[field]}</Text>
-            <Text style={text.body}>{shown(review, field) ?? '—'}</Text>
-          </View>
+          <Pressable
+            key={field}
+            testID={`review-field-${field}`}
+            accessibilityRole="button"
+            accessibilityLabel={`${FIELD_LABELS[field]}: ${value}`}
+            accessibilityHint="Tap to correct"
+            disabled={busy}
+            onPress={() => setEditing(field)}
+            style={styles.field}
+          >
+            <Text style={text.label}>{FIELD_LABELS[field]} · tap to correct</Text>
+            <Text style={text.body}>{value}</Text>
+          </Pressable>
         );
       })}
 
@@ -55,9 +78,16 @@ export default function ReviewScreen({ review, busy, onAnswer, onConfirm, onDisc
   );
 }
 
-function QuestionCard({ question, onAnswer }: { question: Question; onAnswer: (value: string) => void }) {
-  const { field } = question;
-  const reason = why(question);
+type CardProps = {
+  field: FieldName;
+  reason: string;
+  allowNone: boolean;
+  onAnswer: (value: string) => void;
+  /** Only when correcting a value that had no question: keep it as it was. */
+  onKeep?: () => void;
+};
+
+function QuestionCard({ field, reason, allowNone, onAnswer, onKeep }: CardProps) {
   return (
     <View testID={`review-question-${field}`} style={styles.question}>
       <Text style={[text.label, styles.questionLabel]}>{FIELD_LABELS[field]} · needs you</Text>
@@ -82,6 +112,15 @@ function QuestionCard({ question, onAnswer }: { question: Question; onAnswer: (v
       {(field === 'location' || field === 'problem' || field === 'due') && (
         <TypedAnswer field={field} reason={reason} onAnswer={onAnswer} />
       )}
+      {allowNone && (
+        <Button
+          testID={`answer-${field}-none`}
+          title={field === 'due' ? 'No due date' : 'No problem'}
+          outline
+          onPress={() => onAnswer(NO_VALUE)}
+        />
+      )}
+      {onKeep && <Button testID={`answer-${field}-keep`} title="Keep it" outline onPress={onKeep} />}
     </View>
   );
 }

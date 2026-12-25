@@ -63,7 +63,10 @@ const NEEDED = { speechModel, languageModel };
 /** Sum of the file sizes on Hugging Face for the two models and their tokenizers. */
 export const DOWNLOAD_SIZE = '800 MB';
 
-const STALLED_AFTER_MS = 30_000;
+// The background downloader reports progress only after another 1 MB has arrived
+// (DEFAULT_PROGRESS_MIN_BYTES in its src/config.ts), so silence is normal on a slow line.
+// Two minutes of silence fits any connection faster than about 9 KB/s.
+const STALLED_AFTER_MS = 120_000;
 
 /** Every remote file in a model description, however deeply nested. */
 function urlsIn(value: unknown): string[] {
@@ -110,7 +113,7 @@ export function useModels(): { state: ModelState; download: () => void } {
             setState({
               status: 'failed',
               message: controller.signal.aborted
-                ? 'Nothing arrived for 30 seconds. Check the connection.'
+                ? 'Nothing arrived for 2 minutes. Check the connection.'
                 : error instanceof Error
                   ? error.message
                   : String(error),

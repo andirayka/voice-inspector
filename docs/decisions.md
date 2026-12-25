@@ -43,7 +43,10 @@ result look better than it is.
 ## 5. A draft after every step, and one transaction to confirm
 
 The record takes the draft's id, so a double tap or a kill in the middle cannot make two records. The
-voice recording is deleted once the record is confirmed or discarded.
+voice recording is deleted once the record is confirmed or discarded, and at startup every other
+recording than the current draft's is deleted, so a kill at the wrong moment leaves none behind. The
+draft keeps the day it was recorded: "tomorrow" said on 25 December means 26 December even if the app
+is reopened later. An answer typed in the review counts from the day it is typed.
 
 Rejected: running the models in a background service. The work takes seconds, and the inspector is
 waiting for the answer on the screen.

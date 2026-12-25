@@ -33,3 +33,18 @@ export async function deleteRecording(wavPath: string): Promise<void> {
   if (!wavPath.startsWith('file://')) return; // a bundled sample
   await RNBlobUtil.fs.unlink(wavPath.slice('file://'.length)).catch(() => {});
 }
+
+/**
+ * Deletes every recording except the current draft's. Files are left behind when the app is
+ * killed while recording or between saving a record and deleting its file. Call it only at
+ * startup, before the record button is shown, so no recording can be in progress.
+ */
+export async function deleteRecordingsExcept(keep: string | null): Promise<void> {
+  const dir = `${RNBlobUtil.fs.dirs.DocumentDir}/recordings`;
+  if (!(await RNBlobUtil.fs.exists(dir))) return;
+  const names = await RNBlobUtil.fs.ls(dir);
+  const kept = keep?.replace(/^file:\/\//, '');
+  await Promise.all(
+    names.map((name) => `${dir}/${name}`).filter((path) => path !== kept).map((path) => RNBlobUtil.fs.unlink(path).catch(() => {})),
+  );
+}

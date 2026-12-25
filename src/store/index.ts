@@ -12,43 +12,62 @@ export interface Db {
 }
 
 /** The last finished step decides what the app does next. */
+/** `recordedOn` is the local day the sentence was spoken: "tomorrow" counts from it. */
+type Started = { id: string; wavPath: string; recordedOn: string };
 export type Draft =
-  | { id: string; step: 'recorded'; wavPath: string }
-  | { id: string; step: 'transcribed'; wavPath: string; transcript: string }
-  | { id: string; step: 'reviewed'; wavPath: string; transcript: string; review: Review };
+  | (Started & { step: 'recorded' })
+  | (Started & { step: 'transcribed'; transcript: string })
+  | (Started & { step: 'reviewed'; transcript: string; review: Review });
 
+/**
+ * Version 1 added `recorded_on`. A database from before it has no version; its draft
+ * cannot say which day "tomorrow" meant, so it is dropped. Saved records are kept.
+ */
 export async function migrate(db: Db) {
-  await db.execAsync(`
-    CREATE TABLE IF NOT EXISTS draft (
-      only_row INTEGER PRIMARY KEY CHECK (only_row = 1),
-      id TEXT NOT NULL,             -- becomes the record's id, so confirming twice cannot make two
-      wav_path TEXT NOT NULL,
-      transcript TEXT,
-      review TEXT                   -- JSON
-    );
-    CREATE TABLE IF NOT EXISTS records (
-      id TEXT PRIMARY KEY,
-      record TEXT NOT NULL,         -- JSON
-      confirmed_at TEXT NOT NULL
-    );
-  `);
+  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+  if (row!.user_version >= 1) return;
+  await db.withTransactionAsync(async () => {
+    await db.execAsync(`
+      DROP TABLE IF EXISTS draft;
+      CREATE TABLE draft (
+        only_row INTEGER PRIMARY KEY CHECK (only_row = 1),
+        id TEXT NOT NULL,             -- becomes the record's id, so confirming twice cannot make two
+        wav_path TEXT NOT NULL,
+        recorded_on TEXT NOT NULL,    -- local YYYY-MM-DD
+        transcript TEXT,
+        review TEXT                   -- JSON
+      );
+      CREATE TABLE IF NOT EXISTS records (
+        id TEXT PRIMARY KEY,
+        record TEXT NOT NULL,         -- JSON
+        confirmed_at TEXT NOT NULL
+      );
+      PRAGMA user_version = 1;
+    `);
+  });
 }
 
-type DraftRow = { id: string; wav_path: string; transcript: string | null; review: string | null };
+type DraftRow = { id: string; wav_path: string; recorded_on: string; transcript: string | null; review: string | null };
 
 export async function loadDraft(db: Db): Promise<Draft | null> {
-  const row = await db.getFirstAsync<DraftRow>('SELECT id, wav_path, transcript, review FROM draft');
+  const row = await db.getFirstAsync<DraftRow>('SELECT id, wav_path, recorded_on, transcript, review FROM draft');
   if (!row) return null;
-  const { id, wav_path: wavPath, transcript, review } = row;
-  if (transcript === null) return { id, step: 'recorded', wavPath };
-  if (review === null) return { id, step: 'transcribed', wavPath, transcript };
-  return { id, step: 'reviewed', wavPath, transcript, review: JSON.parse(review) };
+  const started = { id: row.id, wavPath: row.wav_path, recordedOn: row.recorded_on };
+  const { transcript, review } = row;
+  if (transcript === null) return { ...started, step: 'recorded' };
+  if (review === null) return { ...started, step: 'transcribed', transcript };
+  return { ...started, step: 'reviewed', transcript, review: JSON.parse(review) };
 }
 
 /** Fails if a draft already exists: the inspector finishes or discards it first. */
-export async function startDraft(db: Db, id: string, wavPath: string): Promise<Draft> {
-  await db.runAsync('INSERT INTO draft (only_row, id, wav_path) VALUES (1, ?, ?)', id, wavPath);
-  return { id, step: 'recorded', wavPath };
+export async function startDraft(db: Db, id: string, wavPath: string, recordedOn: string): Promise<Draft> {
+  await db.runAsync(
+    'INSERT INTO draft (only_row, id, wav_path, recorded_on) VALUES (1, ?, ?, ?)',
+    id,
+    wavPath,
+    recordedOn,
+  );
+  return { id, step: 'recorded', wavPath, recordedOn };
 }
 
 /**
